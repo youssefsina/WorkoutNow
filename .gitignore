@@ -84,3 +84,8 @@ SUPABASE_FIX.md
 supabase_patches.sql
 supabase_rls.sql
 supabase_schema.sql
+
+# Local design references, screenshots and browser-test output
+/Screenshot *.png
+/f80af551520d641eacf4849a1d92484e.jpg
+.playwright-mcp/

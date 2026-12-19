@@ -1,476 +1,118 @@
 <p align="center">
-  <img src="logo.png" alt="WorkoutNow Logo" width="100" />
+  <img src="logo.png" alt="WorkoutNow" width="88" />
 </p>
 
 <h1 align="center">WorkoutNow</h1>
 
 <p align="center">
-  <strong>Generate personalised workouts in three steps — pick your equipment, tap target muscles on an interactive body map, and train with video-guided exercises, set tracking, rest timers, and streak-based analytics.</strong>
+  <strong>Build today's workout in three steps.</strong><br/>
+  Free, open source, no account needed. Pick your equipment, tap muscles on the body, train.
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Next.js-14-black?style=for-the-badge&logo=next.js" alt="Next.js" />
-  <img src="https://img.shields.io/badge/TypeScript-5-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
-  <img src="https://img.shields.io/badge/Tailwind_CSS-3-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white" alt="Tailwind CSS" />
-  <img src="https://img.shields.io/badge/Prisma-5-2D3748?style=for-the-badge&logo=prisma&logoColor=white" alt="Prisma" />
-  <img src="https://img.shields.io/badge/Supabase-Auth-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white" alt="Supabase" />
-  <img src="https://img.shields.io/badge/Framer_Motion-12-E91E63?style=for-the-badge&logo=framer&logoColor=white" alt="Framer Motion" />
-  <img src="https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge" alt="License" />
-</p>
-
-<p align="center">
-  <a href="https://workout-now-rho.vercel.app">🌐 Live Demo</a> ·
-  <a href="#features">✨ Features</a> ·
-  <a href="#getting-started">🚀 Getting Started</a> ·
-  <a href="#api-routes">📡 API</a>
+  <a href="https://workout-now-rho.vercel.app">Live app</a> ·
+  <a href="#run-it-locally">Run it locally</a> ·
+  <a href="#the-science">The science</a>
 </p>
 
 ---
 
-## Table of Contents
+## What it does
 
-- [Overview](#overview)
-- [Architecture](#architecture)
-- [Tech Stack](#tech-stack)
-- [Project Structure](#project-structure)
-- [Getting Started](#getting-started)
-  - [Prerequisites](#prerequisites)
-  - [Setup](#setup)
-- [Environment Variables](#environment-variables)
-- [Features](#features)
-  - [Smart Workout Generator & Interactive Body Map](#smart-workout-generator--interactive-body-map)
-  - [Active Workout Session](#active-workout-session)
-  - [Dashboard & Analytics](#dashboard--analytics)
-  - [Workout History](#workout-history)
-  - [Favourite Exercises](#favourite-exercises)
-  - [Profile & Achievements](#profile--achievements)
-  - [Landing Page](#landing-page)
-  - [Mobile-First Bottom Navigation](#mobile-first-bottom-navigation)
-  - [Dark & Light Theme](#dark--light-theme)
-- [API Routes](#api-routes)
-- [Database Schema](#database-schema)
-- [Authentication & Route Protection](#authentication--route-protection)
-- [State Management](#state-management)
-- [Deployment](#deployment)
+**Train: the three steps**
+1. **Equipment.** Bodyweight, dumbbells, barbell, kettlebell, cable, machines, bands, EZ bar, stability ball, bars & rings. Each tile shows how many exercises it unlocks.
+2. **Muscles.** An interactive front and back body map, a muscle list with live exercise counts, and quick picks (Push, Pull, Legs, Upper, Lower, Full body).
+3. **Workout.** A balanced session: compound lifts first, big muscles before small ones, one movement per pattern. Switch goal (Strength / Muscle / Endurance), change length, swap or remove anything, or pick from a list of alternatives.
 
----
+**Session.** Log weight and reps per set, see what you lifted last time, auto rest timer with sound and vibration, kg/lb switch, running volume. It survives a page refresh. Finishing shows new personal records and an energy estimate.
 
-## Overview
+**Cardio.** Five heart-rate zones from your age (and optionally resting and max HR), structured sessions (Zone 2, Norwegian 4×4, threshold, tempo, sprint intervals, 20/10, recovery) with a full-screen interval timer, and a weekly target. Every session shows starting machine settings block by block: treadmill speed and incline, bike watts, rower stroke rate. A calorie estimate is shown when your weight is known.
 
-WorkoutNow lets users skip the planning and jump straight into training:
+**Me.** Optional profile: goal (lose weight, build muscle, get stronger, endurance, health), body stats, experience and training days. It gives daily calorie and protein targets, a weekly cardio target, a recommended split, a body-weight log with a 7-day trend and pace check, personal records (estimated 1RM), and a PDF report of everything (profile, targets, weight log, bests and full workout history), built on your device.
 
-1. **Choose equipment** — select what you have available (barbell, dumbbells, cables, bodyweight, machines, kettlebells, resistance bands, etc.)
-2. **Target muscles** — tap on an interactive SVG body map to select the muscle groups you want to work
-3. **Generate & train** — the app queries ExerciseDB to build a tailored exercise list; the active workout screen walks you through each exercise with video/GIF demos, set counters, rep ranges, and a rest timer
+**Today.** Follow a split and the Train tab shows today's session (or a rest day) with one tap to build it.
 
-Every completed session is saved automatically. The dashboard visualises streaks, weekly goals, and training hours.
+**Splits.** Full Body, Upper/Lower, Push/Pull/Legs, PPL + Upper/Lower, Chest-Back/Shoulders-Arms/Legs and a body-part split. Tap any day and it becomes today's workout.
 
----
+**Log.** Three months of consistency dots, weekly volume, cardio minutes, full history and saved exercises.
 
-## Architecture
+**Accounts are optional.** Everything is saved in your browser. If accounts are enabled, you can create an account (email and password, with password reset) on the Me tab. Signing in backs up your workouts, cardio, saved exercises and goal, and syncs them across devices. Sessions recorded while signed out are uploaded when you sign in.
 
-```
-┌──────────────────────────────────────────────┐
-│              Next.js 14 (App Router)         │
-│                                              │
-│  ┌─────────────────┐   ┌──────────────────┐  │
-│  │  React UI/Pages │   │  API Routes      │  │
-│  │  (Framer Motion │   │  /api/v1/*       │  │
-│  │   + Recharts)   │   │  (JWT-protected) │  │
-│  └───────┬─────────┘   └────────┬─────────┘  │
-│          │                      │            │
-│     lib/api.ts             lib/auth.ts       │
-│     (typed fetch)          (JWT verify)      │
-│          │                      │            │
-│          └──────────┬───────────┘            │
-│                     │                        │
-│               Prisma ORM                     │
-│                     │                        │
-└─────────────────────┼────────────────────────┘
-                      │
-              ┌───────┴────────┐     ┌─────────────────┐
-              │  Supabase      │     │  ExerciseDB     │
-              │  PostgreSQL    │     │  (RapidAPI)     │
-              │  + Auth        │     │  Exercise data  │
-              └────────────────┘     └─────────────────┘
-```
-
-**Request flow:**
-```
-Client → lib/api.ts → /api/v1/* → lib/auth.ts (JWT) → Prisma → Supabase DB
-```
-
----
-
-## Tech Stack
-
-| Layer | Technology |
-|-------|------------|
-| Framework | **Next.js 14** (App Router) |
-| Language | **TypeScript 5** |
-| Styling | **Tailwind CSS 3** |
-| Database | **PostgreSQL** via Supabase |
-| ORM | **Prisma 5** |
-| Auth | **Supabase Auth** (JWT) |
-| State | **Zustand 5** |
-| Charts | **Recharts 3** (shadcn-style) |
-| Animation | **Framer Motion 12**, GSAP, Three.js, OGL |
-| Exercise data | **ExerciseDB** (RapidAPI) |
-| Notifications | **react-hot-toast** |
-| Deployment | **Vercel** |
-
----
-
-## Project Structure
-
-```
-WorkoutNow/
-├── public/
-│   ├── logo.png                     # App logo (used as favicon + throughout UI)
-│   └── apple-touch-icon.png
-├── src/
-│   ├── app/
-│   │   ├── page.tsx                 # Landing page with LiquidChrome WebGL bg
-│   │   ├── layout.tsx               # Root layout (ThemeProvider, Toaster, meta)
-│   │   ├── globals.css              # CSS variables, theme tokens, animations
-│   │   ├── (auth)/
-│   │   │   ├── login/page.tsx       # Sign-in form
-│   │   │   └── signup/page.tsx      # Registration form
-│   │   ├── (protected)/
-│   │   │   ├── dashboard/page.tsx   # Stats, charts, streak, recent activity
-│   │   │   ├── workout-generator/
-│   │   │   │   └── page.tsx         # 3-step wizard (equipment → muscles → generate)
-│   │   │   ├── workout/
-│   │   │   │   └── active/page.tsx  # Live workout execution with timer
-│   │   │   ├── history/page.tsx     # Paginated session log
-│   │   │   ├── favorites/page.tsx   # Saved exercise collection
-│   │   │   └── profile/page.tsx     # User settings & achievement badges
-│   │   └── api/v1/
-│   │       ├── health/route.ts
-│   │       ├── exercises/
-│   │       │   ├── equipment/route.ts
-│   │       │   └── muscles/route.ts
-│   │       ├── workouts/
-│   │       │   ├── generate/route.ts
-│   │       │   ├── complete/route.ts
-│   │       │   ├── history/route.ts
-│   │       │   ├── favorites/route.ts
-│   │       │   ├── favorites/toggle/route.ts
-│   │       │   ├── search/route.ts
-│   │       │   ├── replace-exercise/route.ts
-│   │       │   ├── exercise/[id]/route.ts
-│   │       │   └── cache-stats/route.ts
-│   │       └── user/
-│   │           ├── ensure/route.ts
-│   │           ├── profile/route.ts
-│   │           └── stats/route.ts
-│   ├── components/
-│   │   ├── layout/
-│   │   │   ├── AppShell.tsx         # Auth gate + layout wrapper
-│   │   │   ├── Header.tsx           # Mobile header (logo + theme toggle)
-│   │   │   ├── Sidebar.tsx          # Desktop hover-expand sidebar
-│   │   │   └── BottomNav.tsx        # Mobile bottom tab bar (Framer Motion)
-│   │   ├── ui/
-│   │   │   ├── LiquidChrome.tsx     # WebGL liquid background (OGL shader)
-│   │   │   ├── ParticlesBackground.tsx
-│   │   │   ├── PlasmaBackground.tsx
-│   │   │   ├── Waves.tsx
-│   │   │   ├── ColorBends.tsx
-│   │   │   ├── Plasma.tsx
-│   │   │   ├── FlowingMenu.tsx
-│   │   │   ├── StaggeredMenu.tsx
-│   │   │   └── ThemeToggle.tsx      # Dark/light mode toggle
-│   │   ├── workout/
-│   │   │   ├── BodyMap.tsx          # Interactive SVG anatomical body selector
-│   │   │   ├── ExerciseCard.tsx
-│   │   │   └── ExerciseDetailsModal.tsx
-│   │   └── ThemeProvider.tsx        # CSS variable-based theme system
-│   ├── lib/
-│   │   ├── api.ts                   # Typed fetch wrapper (workoutAPI, userAPI, exerciseAPI)
-│   │   ├── auth.ts                  # requireAuth() / isAuthUser() — server-side JWT verify
-│   │   ├── exercisedb.ts            # ExerciseDB (RapidAPI) HTTP client
-│   │   ├── workoutGeneration.ts     # Generation logic + 24h exercise cache
-│   │   ├── prisma.ts                # Singleton PrismaClient
-│   │   └── supabase/
-│   │       ├── client.ts
-│   │       ├── server.ts
-│   │       └── middleware.ts
-│   ├── store/
-│   │   ├── useAuthStore.ts          # Supabase session + user (Zustand)
-│   │   └── useWorkoutStore.ts       # Wizard state (persisted to localStorage)
-│   └── middleware.ts                # Edge route protection
-├── prisma/
-│   └── schema.prisma                # Database models & enums
-├── .github/
-│   └── workflows/
-│       └── keep-supabase-alive.yml  # Daily ping to prevent project pausing
-├── tailwind.config.ts
-├── vercel.json
-└── package.json
-```
-
----
-
-## Getting Started
-
-### Prerequisites
-
-| Requirement | Version |
-|-------------|---------|
-| Node.js | 18+ |
-| npm | 9+ |
-| Supabase account | — |
-| RapidAPI key (ExerciseDB) | — |
-
-### Setup
+## Run it locally
 
 ```bash
-# 1. Clone the repo
 git clone https://github.com/youssefsina/WorkoutNow.git
 cd WorkoutNow
-
-# 2. Install dependencies
 npm install
-
-# 3. Copy environment file
-cp .env.example .env
-
-# 4. Fill in your environment variables (see below)
-
-# 5. Push the database schema
-npx prisma db push
-
-# 6. Start the dev server
 npm run dev
 ```
 
-The app runs at **`http://localhost:3000`**.
+Open http://localhost:3000. No API keys, no database, no account.
 
-**Other useful commands:**
-```bash
-npm run build        # prisma generate + next build
-npm run lint         # ESLint
-npx prisma studio    # Visual database browser
+### Optional: accounts and sync
+
+1. Create a free [Supabase](https://supabase.com) project.
+2. Open its SQL editor and run [`supabase/schema.sql`](supabase/schema.sql). It creates the tables, row-level security policies and the sign-up trigger.
+3. Copy `.env.example` to `.env.local` and fill in the project URL and publishable key.
+4. In Supabase → Authentication → URL Configuration, set the Site URL to your app's address and add it to the Redirect URLs, so confirmation and password-reset links come back to the app.
+
+That's all: no server key and no database password. The browser talks to Supabase directly, and row-level security lets each user read and write only their own rows. Without these variables the sign-in form is hidden and the app runs fully local.
+
+## The science
+
+Every number in the app comes from published guidance. The sources are cited in the code and in the UI.
+
+| Area | Rule | Source |
+| --- | --- | --- |
+| Sets, reps and rest | Strength 4 × 4–6, 3 min rest · Muscle 3 × 8–15, 75–120 s · Endurance 2–3 × 15–20, 45–60 s | ACSM position stand on progression models (Ratamess et al., 2009); longer rest for hypertrophy (Schoenfeld et al., 2016) |
+| Exercise order | Multi-joint before single-joint, large muscles before small | ACSM / NSCA |
+| Max heart rate | 208 − 0.7 × age | Tanaka, Monahan & Seals, 2001 |
+| Zones with resting HR | Heart-rate reserve | Karvonen et al., 1957 |
+| Zones | 50–60 / 60–70 / 70–80 / 80–90 / 90–100 % | Edwards five-zone model |
+| Weekly cardio | 150–300 min moderate or 75–150 min vigorous, plus 2 strength days | WHO, Bull et al., 2020 |
+| 4×4 intervals | 4 × 4 min at 90–95 % HRmax, 3 min active recovery | Helgerud et al., 2007 |
+| Sprint intervals | 30 s all-out, 4 min recovery | Burgomaster et al., 2005 |
+| Treadmill speed and incline, bike watts | Zone → %HR reserve ≈ %VO₂ reserve → ACSM walking, running and cycling equations, solved for speed, grade or power | ACSM's Guidelines, 11th ed. 2021; Swain & Leutholtz, 1997 |
+| Treadmill running grade | 1 % to match outdoor energy cost | Jones & Doust, 1996 |
+| How a zone feels | Talk test | CDC; Persinger et al., 2004 |
+| Daily calories | Mifflin–St Jeor × activity factor; −500 kcal to lose, +300 to gain, with 1,200/1,500 kcal floors | Mifflin et al., 1990; Donnelly et al., 2009; Iraki et al., 2019 |
+| Weight-loss pace | 0.5–1 % of body weight per week | Helms et al., 2014 |
+| Protein | 1.6–2.2 g/kg when building or keeping muscle, 1.2–1.6 otherwise | Morton et al., 2018; ACSM/AND/DC 2016 |
+| Estimated 1RM | Epley: w × (1 + reps/30) | Epley, 1985 |
+| Strength-session energy | 3.5 MET | Compendium of Physical Activities |
+| Heart-rate drift on long sessions | HR rises at a fixed pace after ~20 min | Coyle & González-Alonso, 2001 |
+| Split frequency | ≥ 2× per muscle per week, ≥ 10 sets per muscle per week | Schoenfeld et al., 2016 and 2017 |
+
+Not medical advice.
+
+## How it's built
+
+- **Next.js 14** (App Router), **TypeScript**, **Tailwind CSS**, **Framer Motion**, **Zustand** (persisted to localStorage)
+- **Exercises:** [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (public domain), 654 strength exercises bundled in `src/data/exercises.json`, with images served from jsDelivr. Rebuild with `npm run data:exercises -- path/to/exercises.json`.
+- **Generator:** `src/lib/generator.ts`. Slot allocation by muscle size, movement-family de-duplication, push/pull awareness, and a preference for loaded lifts when you have the equipment.
+- **Optional sync:** Supabase Auth and Postgres, called from the browser (`src/lib/cloud.ts`) and protected by row-level security. Session details live in `workout_sessions.notes` as JSON; each exercise also gets a readable row in `session_exercises`. Uploads are idempotent (the app's session id is the row id).
+
+```
+src/
+  app/            Train (/), session, cardio, splits, log, me, API routes
+  components/     body map, exercise media and sheet, train steps, cardio runner
+  lib/            muscles, training, cardio, machines, profile, progress, splits, generator, cloud, report (PDF)
+supabase/
+  schema.sql      tables and row-level security for optional accounts
+  store/          train, session, log (local-first + sync), auth
+  data/           exercises.json
 ```
 
----
+### API
 
-## Environment Variables
+| Route | Auth | Purpose |
+| --- | --- | --- |
+| `GET /api/v1/catalog` | – | Equipment × muscle matrix for counts |
+| `POST /api/v1/workouts/generate` | – | Build a workout |
+| `POST /api/v1/workouts/swap` | – | One replacement or a list of alternatives |
 
-Create a `.env` file in the root:
+Account data does not go through these routes; see `src/lib/cloud.ts`.
 
-```env
-# Supabase
-NEXT_PUBLIC_SUPABASE_URL=
-NEXT_PUBLIC_SUPABASE_ANON_KEY=
-SUPABASE_SERVICE_ROLE_KEY=       # Server-side JWT verification
+## License
 
-# Database
-DATABASE_URL=                     # Supabase PostgreSQL connection string
-
-# ExerciseDB (RapidAPI)
-EXERCISEDB_API_KEY=
-EXERCISEDB_API_HOST=
-```
-
----
-
-## Features
-
-### Smart Workout Generator & Interactive Body Map
-
-The generator is a **3-step wizard** at `/workout-generator`:
-
-| Step | What it does |
-|------|-------------|
-| **1 — Equipment** | Grid of toggleable equipment cards (barbell, dumbbell, cable, machine, kettlebell, resistance band, bodyweight, etc.) with Material Symbols icons. Tap to select; active cards glow with primary-colour ring and checkmark. |
-| **2 — Body Map** | Interactive **SVG anatomical body diagram** (`BodyMap.tsx`) showing front + back views. Click a muscle region (chest, back, shoulders, arms, core, glutes, legs, calves) to toggle it — selected muscles glow with the accent colour. Tag chips below the map show active selections. Muscle list is fetched live from the API. |
-| **3 — Preview** | Generates exercises by calling ExerciseDB via `/api/v1/workouts/generate`. Results display as `ExerciseCard` components with images, muscle badges, and a "View Details" button opening `ExerciseDetailsModal` with full instructions, tips, and video/GIF. |
-
-### Active Workout Session
-
-Located at `/workout/active`. Real-time workout execution with:
-
-- **Live timer** — elapsed `MM:SS` in monospace format
-- **Progress bar** — completed/skipped vs total exercises
-- **Exercise card** — video (`.mp4`) or animated GIF demo, floating muscle + equipment badges, sets/reps/rest stats, expandable instructions and pro tips, inline favourite toggle
-- **Set tracker** — increments through each set with auto-advance on completion
-- **Rest timer** — animated countdown overlay between sets (skippable)
-- **Workout queue** — scrollable bottom list with colour-coded status (current, done, skipped)
-- **Skip / Save** — per-exercise skip and favourite actions
-- **Quit dialog** — confirmation before abandoning mid-session
-- **Complete Workout** — saves session (exercise count, names, duration) via API and redirects to dashboard
-- **Swipe navigation** — swipe left/right on mobile to browse exercises
-
-### Dashboard & Analytics
-
-Located at `/dashboard`. Full Framer Motion animated dashboard:
-
-- **Gradient welcome card** — personalised greeting (`Welcome back, [name] 👋`) with quick-access CTA buttons to generator and history
-- **Stat cards** — 3-column grid showing Total Workouts, This Week count, and Monthly Hours, each with staggered entrance animation
-- **Weekly Activity chart** — 7-day bar chart (Recharts) with lime-green highlight for today's bar and theme-adaptive colours
-- **Current Streak card** — gradient orange/red card with fire icon, streak count, and personal best record
-- **Weekly Goal progress** — animated progress bar (`blue → violet` gradient) tracking 4-session weekly target with motivational nudge or "Goal reached 🎉" badge
-- **Recent Activity feed** — last 5 sessions with staggered Framer Motion entrance, showing date, time, duration, and exercise name
-
-### Workout History
-
-Located at `/history`:
-
-- Full paginated log of all completed sessions
-- Sessions grouped by date with section headers
-- Each entry shows exercise count, first three exercise names, duration, and completion time
-- Aggregate stats at the top (total sessions, total training time)
-- "Load more" infinite scroll — 20 sessions per page
-
-### Favourite Exercises
-
-Located at `/favorites`:
-
-- Saved collection of exercises bookmarked during workouts
-- Cards with exercise image (fetched on demand), body-part badge, and save date
-- Remove from favourites via heart toggle
-- "View Details" opens the `ExerciseDetailsModal`
-- Empty state with CTA to the generator
-
-### Profile & Achievements
-
-Located at `/profile`:
-
-- **Display name** and **avatar** — editable; avatar uploaded to Supabase Storage
-- **Physical stats** — weight (kg) and height (cm)
-- **Fitness goal** — choose from: Build Muscle, Lose Weight, General Fitness, Increase Strength, Improve Endurance
-- **Achievement badges** — 10 milestone badges earned from real stats:
-
-| Badge | Condition |
-|-------|-----------|
-| 🥇 First Step | 1 workout completed |
-| 🏃 Getting Started | 5 workouts |
-| 💪 Committed | 10 workouts |
-| ⭐ Dedicated | 25 workouts |
-| 🔥 Beast Mode | 50 workouts |
-| 🔥 On Fire | 3-day streak |
-| 🗓️ Week Warrior | 7-day streak |
-| 🚀 Unstoppable | 30-day streak |
-| ⏱️ Hour Grinder | 60+ min trained in a month |
-| 📅 Regular | 4 sessions in one week |
-
-Locked badges appear greyed out; earned badges display gradient icons.
-
-### Landing Page
-
-The root `/` page features:
-
-- **LiquidChrome WebGL background** — an OGL-based shader that responds to mouse movement
-- **Feature cards** — Generator, History & Favourites, Progress Dashboard
-- **3-step "How It Works"** workflow section
-- **Trust stats row** — 3 steps to generate, sessions tracked, 100% free
-- **CTAs** — Sign In / Get Started / Star on GitHub
-- **Dark/light mode toggle**
-- **Responsive** — fully functional on mobile and desktop
-
-### Mobile-First Bottom Navigation
-
-A dark frosted-glass **bottom tab bar** visible on mobile screens:
-
-- **5 tabs**: Home, Generate, History, Favorites, Profile
-- **Active state**: lime-green (`#a3e635`) filled icon + label + dot indicator
-- **Framer Motion** spring animation with `layoutId` for smooth tab transitions
-- **Safe area** support for iPhone notch (`safe-area-inset-bottom`)
-- Hidden on desktop — desktop uses the hover-expandable sidebar instead
-
-### Dark & Light Theme
-
-Full dark/light mode support across every page:
-
-- CSS custom properties (`--background`, `--foreground`, `--primary`, etc.) defined in `globals.css`
-- `ThemeProvider` wraps the entire app and reads from `localStorage`
-- Theme toggle button appears in the mobile header and desktop sidebar
-- All charts, cards, and components adapt colours dynamically
-
----
-
-## API Routes
-
-All protected routes verify the JWT via `requireAuth()` → `isAuthUser()` before any database access.
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| `GET` | `/api/v1/health` | Health check |
-| `GET` | `/api/v1/exercises/equipment` | List available equipment types |
-| `GET` | `/api/v1/exercises/muscles` | List muscle groups |
-| `GET` | `/api/v1/workouts/exercise/[id]` | Get full exercise details |
-| `POST` | `/api/v1/workouts/generate` | Generate workout from equipment + muscles |
-| `POST` | `/api/v1/workouts/complete` | Save a completed session |
-| `GET` | `/api/v1/workouts/history` | Paginated session history |
-| `GET` | `/api/v1/workouts/favorites` | List saved favourite exercises |
-| `POST` | `/api/v1/workouts/favorites/toggle` | Add / remove a favourite |
-| `GET` | `/api/v1/workouts/search` | Search exercises by name |
-| `POST` | `/api/v1/workouts/replace-exercise` | Swap one exercise for another |
-| `GET` | `/api/v1/workouts/cache-stats` | In-memory exercise cache stats |
-| `POST` | `/api/v1/user/ensure` | Upsert user row on first login |
-| `GET/PATCH` | `/api/v1/user/profile` | Get or update user profile |
-| `GET` | `/api/v1/user/stats` | Get workout statistics |
-
----
-
-## Database Schema
-
-Managed with **Prisma 5**. Core models:
-
-| Model | Description |
-|-------|-------------|
-| `User` | Supabase Auth UID as PK; display name, avatar, physical stats, fitness goal, streak counters |
-| `WorkoutSession` | One row per completed session; exercise count, names array, duration |
-| `SessionExercise` | Per-exercise detail within a session (sets, reps, rest, image) |
-| `FavoriteExercise` | User ↔ ExerciseDB exercise ID link (with exercise name, image, body part) |
-| `Exercise` | Seeded reference data from ExerciseDB |
-| `Equipment` | Seeded equipment reference |
-| `Muscle` | Seeded muscle groups with primary/secondary exercise relations |
-
-**Enums:**
-- `FitnessGoal`: `LOSE_WEIGHT`, `BUILD_MUSCLE`, `STAY_FIT`, `GET_FIT`, `INCREASE_STRENGTH`, `IMPROVE_ENDURANCE`
-- `Difficulty`: `BEGINNER`, `INTERMEDIATE`, `ADVANCED`
-
----
-
-## Authentication & Route Protection
-
-Supabase Auth handles sign-up and sign-in:
-
-1. **Sign in** → Supabase issues a JWT
-2. **`useAuthStore.initialize()`** reads the session and calls `userAPI.ensure()` to upsert the Prisma `User` row (keyed by Supabase UID)
-3. **`src/middleware.ts`** protects all `(protected)` routes at the edge — unauthenticated requests redirect to `/login`
-4. **Every API route** calls `requireAuth()` which verifies the JWT using the Supabase admin client (service role key)
-
-`AppShell` waits for the `initialized` flag before rendering any protected content to prevent flash-of-unauthenticated-content (FOUC).
-
----
-
-## State Management
-
-Two **Zustand** stores:
-
-### `useAuthStore`
-- Supabase session and user object
-- `initialize()` — called once on app mount; sets up the auth state listener
-- Module-level guards prevent double-initialization in React StrictMode
-
-### `useWorkoutStore`
-- Wizard state: `currentStep`, `selectedEquipment`, `selectedMuscles`, `generatedExercises`
-- Active workout helpers: `replaceExercise`, `removeExercise`, `reset`
-- **Persisted** to `localStorage` under key `workout-wizard-v2` so in-progress workouts survive page refreshes
-
----
-
-## Deployment
-
-The app is deployed on **Vercel** at [workout-now-rho.vercel.app](https://workout-now-rho.vercel.app).
-
-A GitHub Actions workflow (`.github/workflows/keep-supabase-alive.yml`) runs daily to ping the Supabase API and prevent the free-tier project from pausing due to inactivity.
-
----
-
-<p align="center">
-  <sub>Built by <a href="https://github.com/youssefsina">Youssef Sina</a> · MIT License</sub>
-</p>
+MIT. Exercise data and images: [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (Unlicense).
