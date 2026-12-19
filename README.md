@@ -1,44 +1,112 @@
 <p align="center">
-  <img src="logo.png" alt="WorkoutNow" width="88" />
+  <img src="public/logo.png" alt="WorkoutNow logo" width="96" />
 </p>
 
 <h1 align="center">WorkoutNow</h1>
 
 <p align="center">
   <strong>Build today's workout in three steps.</strong><br/>
-  Free, open source, no account needed. Pick your equipment, tap muscles on the body, train.
+  A free, open-source training app backed by published sports science. No account required.
 </p>
 
 <p align="center">
-  <a href="https://workout-now-rho.vercel.app">Live app</a> ·
-  <a href="#run-it-locally">Run it locally</a> ·
-  <a href="#the-science">The science</a>
+  <a href="https://workoutnow.vercel.app"><strong>Open the app</strong></a> ·
+  <a href="#getting-started">Run it locally</a> ·
+  <a href="#accounts-and-sync-optional">Accounts</a> ·
+  <a href="#the-science">The science</a> ·
+  <a href="#deployment">Deploy</a>
+</p>
+
+<p align="center">
+  <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-c4f032?style=flat-square" />
+  <img alt="Next.js 14" src="https://img.shields.io/badge/Next.js-14-000?style=flat-square&logo=next.js" />
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5-3178c6?style=flat-square&logo=typescript&logoColor=white" />
+  <img alt="Supabase (optional)" src="https://img.shields.io/badge/Supabase-optional-3ecf8e?style=flat-square&logo=supabase&logoColor=white" />
+  <img alt="PWA" src="https://img.shields.io/badge/PWA-installable-5a0fc8?style=flat-square" />
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/desktop.jpg" alt="WorkoutNow on desktop: choosing equipment" width="880" />
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/equipment.jpg" alt="Step 1: equipment" width="160" />
+  <img src="docs/screenshots/muscles.png" alt="Step 2: muscles on the body map" width="160" />
+  <img src="docs/screenshots/workout.png" alt="Step 3: the generated workout" width="160" />
+  <img src="docs/screenshots/cardio.png" alt="Zone 2 treadmill settings" width="160" />
+  <img src="docs/screenshots/me.png" alt="Daily targets on the Me tab" width="160" />
 </p>
 
 ---
 
-## What it does
+## Contents
 
-**Train: the three steps**
-1. **Equipment.** Bodyweight, dumbbells, barbell, kettlebell, cable, machines, bands, EZ bar, stability ball, bars & rings. Each tile shows how many exercises it unlocks.
-2. **Muscles.** An interactive front and back body map, a muscle list with live exercise counts, and quick picks (Push, Pull, Legs, Upper, Lower, Full body).
-3. **Workout.** A balanced session: compound lifts first, big muscles before small ones, one movement per pattern. Switch goal (Strength / Muscle / Endurance), change length, swap or remove anything, or pick from a list of alternatives.
+- [Why WorkoutNow](#why-workoutnow)
+- [Features](#features)
+- [Getting started](#getting-started)
+- [Accounts and sync (optional)](#accounts-and-sync-optional)
+- [Deployment](#deployment)
+- [The science](#the-science)
+- [Architecture](#architecture)
+- [Privacy](#privacy)
+- [Contributing](#contributing)
+- [License and credits](#license-and-credits)
 
-**Session.** Log weight and reps per set, see what you lifted last time, auto rest timer with sound and vibration, kg/lb switch, running volume. It survives a page refresh. Finishing shows new personal records and an energy estimate.
+## Why WorkoutNow
 
-**Cardio.** Five heart-rate zones from your age (and optionally resting and max HR), structured sessions (Zone 2, Norwegian 4×4, threshold, tempo, sprint intervals, 20/10, recovery) with a full-screen interval timer, and a weekly target. Every session shows starting machine settings block by block: treadmill speed and incline, bike watts, rower stroke rate. A calorie estimate is shown when your weight is known.
+Most workout apps start with a sign-up wall, a subscription and a dashboard. WorkoutNow starts with your gym:
 
-**Me.** Optional profile: goal (lose weight, build muscle, get stronger, endurance, health), body stats, experience and training days. It gives daily calorie and protein targets, a weekly cardio target, a recommended split, a body-weight log with a 7-day trend and pace check, personal records (estimated 1RM), and a PDF report of everything (profile, targets, weight log, bests and full workout history), built on your device.
+1. **Equipment.** Tell it what you have today.
+2. **Muscles.** Tap what you want to train on the body map.
+3. **Workout.** Get a balanced session you can start right away.
 
-**Today.** Follow a split and the Train tab shows today's session (or a rest day) with one tap to build it.
+Everything else (cardio, splits, goals, logging) is there when you want it, and out of the way when you don't. Every number the app gives you, from rep ranges to treadmill incline, comes from a cited, published source.
 
-**Splits.** Full Body, Upper/Lower, Push/Pull/Legs, PPL + Upper/Lower, Chest-Back/Shoulders-Arms/Legs and a body-part split. Tap any day and it becomes today's workout.
+## Features
 
-**Log.** Three months of consistency dots, weekly volume, cardio minutes, full history and saved exercises.
+### Train: three steps
+- **10 equipment types:** bodyweight, dumbbells, barbell, kettlebell, cable, machines, bands, EZ bar, stability ball, bars and rings. Each tile shows how many exercises it unlocks. Presets: *No equipment*, *Home gym* and *Full gym*.
+- **Interactive body map**, front and back, with a muscle list, live exercise counts and quick picks (Push, Pull, Legs, Upper, Lower, Full body).
+- **Workout builder:** compound lifts first, large muscles before small, one movement per pattern. You can:
+  - Switch the goal: Strength, Muscle or Endurance.
+  - Change the number of exercises.
+  - Shuffle the whole workout, swap any exercise, or pick from a list of alternatives.
+- **654 exercises** with photos and step-by-step instructions.
 
-**Accounts are optional.** Everything is saved in your browser. If accounts are enabled, you can create an account (email and password, with password reset) on the Me tab. Signing in backs up your workouts, cardio, saved exercises and goal, and syncs them across devices. Sessions recorded while signed out are uploaded when you sign in.
+### Workout session
+- **Logging:** weight and reps for each set, with what you lifted last time shown alongside.
+- **Rest timer:** starts automatically, with sound and vibration.
+- **Live stats:** a kg/lb switch and a running volume total.
+- **Survives a refresh.** An unfinished session is still there when you reload the page.
+- **Finish summary:** new personal records and an energy estimate.
 
-## Run it locally
+### Cardio by heart rate
+- **Five heart-rate zones** from your age. Add your resting or measured max heart rate for more accurate zones.
+- **Structured sessions:** Zone 2 base, Norwegian 4×4, threshold, tempo, sprint intervals, 20/10 and recovery. Each has a full-screen interval timer.
+- **Machine settings for every block:**
+  - Treadmill speed and incline, bike watts, rower stroke rate and damper.
+  - Calculated from ACSM metabolic equations for your fitness level and body weight.
+- **"To stay in this zone" cues** based on the talk test, plus a weekly minutes target.
+
+### Plans and progress
+- **Splits:** Full Body, Upper/Lower, Push/Pull/Legs, PPL + Upper/Lower, Chest-Back / Shoulders-Arms / Legs, and a body-part split. Follow one, and the Train tab shows **today's session** (or a rest day) with a one-tap build.
+- **Me:**
+  - Your goal (lose weight, build muscle, get stronger, endurance, health) and body stats.
+  - Daily calorie and protein targets, and a weekly cardio target.
+  - A recommended split.
+  - A body-weight log with a 7-day trend, weekly rate and a pace check.
+  - Personal bests (estimated 1RM).
+- **Log:** 13 weeks of consistency, weekly volume, cardio minutes, full history and saved exercises.
+- **PDF report:** your profile, targets, weight log, personal bests and every workout, generated on your device.
+
+### App experience
+- **Installable PWA** with a native-style tab bar, safe-area support and home-screen icons.
+- **Light and dark themes**, a responsive layout from phones to wide screens, and accessible controls.
+- **Optional accounts** (email and password, with password reset) that back up and sync your data across devices.
+
+## Getting started
+
+**Requirements:** Node.js 18.17 or newer, and npm.
 
 ```bash
 git clone https://github.com/youssefsina/WorkoutNow.git
@@ -47,72 +115,168 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000. No API keys, no database, no account.
+Open [http://localhost:3000](http://localhost:3000). No API keys, database or account are needed: without configuration the app runs fully in the browser.
 
-### Optional: accounts and sync
+### Scripts
 
-1. Create a free [Supabase](https://supabase.com) project.
-2. Open its SQL editor and run [`supabase/schema.sql`](supabase/schema.sql). It creates the tables, row-level security policies and the sign-up trigger.
-3. Copy `.env.example` to `.env.local` and fill in the project URL and publishable key.
-4. In Supabase → Authentication → URL Configuration, set the Site URL to your app's address and add it to the Redirect URLs, so confirmation and password-reset links come back to the app.
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Start the development server on port 3000 |
+| `npm run build` | Create a production build |
+| `npm start` | Serve the production build |
+| `npm run lint` | Run ESLint (the build also type-checks) |
+| `npm run data:exercises -- path/to/exercises.json` | Rebuild `src/data/exercises.json` from a free-exercise-db export |
 
-That's all: no server key and no database password. The browser talks to Supabase directly, and row-level security lets each user read and write only their own rows. Without these variables the sign-in form is hidden and the app runs fully local.
+## Accounts and sync (optional)
+
+Accounts let people back up their log and use it on several devices. They are entirely optional: the sign-in form only appears when the two environment variables below are set.
+
+### What is synced
+
+| Data | Synced | Where |
+| --- | --- | --- |
+| Strength and cardio sessions (every set, zone minutes) | Yes | `workout_sessions` and `session_exercises` |
+| Saved exercises | Yes | `favorite_exercises` |
+| Goal, weight and height | Yes | `users` |
+| Body-weight log, other profile fields, settings | No, stays on the device | Browser storage |
+
+Sessions recorded while signed out are uploaded the next time you sign in. Uploads are idempotent, so a retry never creates a duplicate.
+
+### Setup
+
+1. **Create a project** at [supabase.com](https://supabase.com). The free tier is enough.
+2. **Create the schema.** Open *SQL Editor* and run [`supabase/schema.sql`](supabase/schema.sql). It creates:
+   - the tables and indexes;
+   - row-level security policies, so each user can only read and write their own rows;
+   - a trigger that creates a profile row on sign-up.
+3. **Add the keys.** Copy `.env.example` to `.env.local` and fill in:
+
+   | Variable | Where to find it |
+   | --- | --- |
+   | `NEXT_PUBLIC_SUPABASE_URL` | *Project Settings → API* → Project URL |
+   | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | *Project Settings → API Keys* → publishable key (`sb_publishable_…`) |
+
+   The legacy `NEXT_PUBLIC_SUPABASE_ANON_KEY` works in place of the publishable key.
+
+4. **Configure redirects.** In *Authentication → URL Configuration*:
+   - Set the **Site URL** to your app's address, e.g. `https://your-app.vercel.app`.
+   - Add `https://your-app.vercel.app/**` and `http://localhost:3000/**` to **Redirect URLs**.
+
+   This sends confirmation and password-reset links back to the app.
+
+5. Restart `npm run dev`. *Sign in* now appears in the header and on the *Me* tab.
+
+**No server secrets are involved.** The browser talks to Supabase directly with the public key, and row-level security enforces access. Never add a `service_role` key or a database password to this app.
+
+### Recommended for production
+- Turn on **leaked-password protection** in Supabase's *Authentication* settings, if your plan offers it.
+- Free Supabase projects pause after a week of inactivity. The included workflow, [`.github/workflows/keep-supabase-alive.yml`](.github/workflows/keep-supabase-alive.yml), pings the API daily. To use it, add the repository secrets `SUPABASE_URL` and `SUPABASE_ANON_KEY` under *GitHub → Settings → Secrets and variables → Actions*.
+
+## Deployment
+
+WorkoutNow is a standard Next.js app and deploys to any Node host. On **Vercel**:
+
+1. Import the GitHub repository at [vercel.com/new](https://vercel.com/new). The framework preset is detected automatically.
+2. *(Optional, for accounts)* Under *Settings → Environment Variables*, add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (or `…_ANON_KEY`).
+3. Deploy. Then add the production URL to Supabase's Site URL and Redirect URLs, as in step 4 above.
+
+Every push to `main` triggers a new production deployment. Changing an environment variable needs a redeploy before it takes effect.
 
 ## The science
 
-Every number in the app comes from published guidance. The sources are cited in the code and in the UI.
+Every recommendation in the app comes from published guidance. The sources are cited in the code and in the interface.
 
 | Area | Rule | Source |
 | --- | --- | --- |
-| Sets, reps and rest | Strength 4 × 4–6, 3 min rest · Muscle 3 × 8–15, 75–120 s · Endurance 2–3 × 15–20, 45–60 s | ACSM position stand on progression models (Ratamess et al., 2009); longer rest for hypertrophy (Schoenfeld et al., 2016) |
+| Sets, reps and rest | Strength 4 × 4–6, 3 min rest · Muscle 3 × 8–15, 75–120 s · Endurance 2–3 × 15–20, 45–60 s | ACSM position stand on progression models (Ratamess et al., 2009); rest for hypertrophy (Schoenfeld et al., 2016) |
 | Exercise order | Multi-joint before single-joint, large muscles before small | ACSM / NSCA |
+| Split frequency and volume | ≥ 2× per muscle per week, ≥ 10 weekly sets per muscle | Schoenfeld et al., 2016 and 2017 |
 | Max heart rate | 208 − 0.7 × age | Tanaka, Monahan & Seals, 2001 |
 | Zones with resting HR | Heart-rate reserve | Karvonen et al., 1957 |
-| Zones | 50–60 / 60–70 / 70–80 / 80–90 / 90–100 % | Edwards five-zone model |
-| Weekly cardio | 150–300 min moderate or 75–150 min vigorous, plus 2 strength days | WHO, Bull et al., 2020 |
+| Zone boundaries | 50–60 / 60–70 / 70–80 / 80–90 / 90–100 % | Edwards five-zone model |
+| How a zone feels | Talk test | CDC; Persinger et al., 2004 |
+| Weekly activity | 150–300 min moderate or 75–150 min vigorous, plus 2 strength days | WHO guidelines, Bull et al., 2020 |
 | 4×4 intervals | 4 × 4 min at 90–95 % HRmax, 3 min active recovery | Helgerud et al., 2007 |
 | Sprint intervals | 30 s all-out, 4 min recovery | Burgomaster et al., 2005 |
-| Treadmill speed and incline, bike watts | Zone → %HR reserve ≈ %VO₂ reserve → ACSM walking, running and cycling equations, solved for speed, grade or power | ACSM's Guidelines, 11th ed. 2021; Swain & Leutholtz, 1997 |
-| Treadmill running grade | 1 % to match outdoor energy cost | Jones & Doust, 1996 |
-| How a zone feels | Talk test | CDC; Persinger et al., 2004 |
-| Daily calories | Mifflin–St Jeor × activity factor; −500 kcal to lose, +300 to gain, with 1,200/1,500 kcal floors | Mifflin et al., 1990; Donnelly et al., 2009; Iraki et al., 2019 |
+| 20/10 intervals | 8 × 20 s at ~170 % VO₂max, 10 s rest | Tabata et al., 1996 |
+| Treadmill speed and incline, bike watts | Zone → %HR reserve ≈ %VO₂ reserve → ACSM walking, running and cycling equations, solved for speed, grade or power | ACSM's Guidelines, 11th ed., 2021; Swain & Leutholtz, 1997 |
+| Treadmill running grade | 1 % matches the energy cost of running outdoors | Jones & Doust, 1996 |
+| Heart-rate drift | HR rises at a fixed pace after ~20 min | Coyle & González-Alonso, 2001 |
+| Daily calories | Mifflin–St Jeor × activity factor; −500 kcal to lose, +300 to gain, with 1,200 / 1,500 kcal floors | Mifflin et al., 1990; Donnelly et al., 2009; Iraki et al., 2019 |
 | Weight-loss pace | 0.5–1 % of body weight per week | Helms et al., 2014 |
-| Protein | 1.6–2.2 g/kg when building or keeping muscle, 1.2–1.6 otherwise | Morton et al., 2018; ACSM/AND/DC 2016 |
-| Estimated 1RM | Epley: w × (1 + reps/30) | Epley, 1985 |
+| Protein | 1.6–2.2 g/kg when building or keeping muscle, 1.2–1.6 g/kg otherwise | Morton et al., 2018; ACSM/AND/DC, 2016 |
+| Estimated 1RM | Epley: weight × (1 + reps / 30) | Epley, 1985 |
 | Strength-session energy | 3.5 MET | Compendium of Physical Activities |
-| Heart-rate drift on long sessions | HR rises at a fixed pace after ~20 min | Coyle & González-Alonso, 2001 |
-| Split frequency | ≥ 2× per muscle per week, ≥ 10 sets per muscle per week | Schoenfeld et al., 2016 and 2017 |
 
-Not medical advice.
+> **Disclaimer.** WorkoutNow gives population-level estimates for healthy adults. It is not medical advice. Talk to a doctor before starting a new exercise or diet programme, especially if you are pregnant, have a medical condition, or have a history of disordered eating.
 
-## How it's built
+## Architecture
 
-- **Next.js 14** (App Router), **TypeScript**, **Tailwind CSS**, **Framer Motion**, **Zustand** (persisted to localStorage)
-- **Exercises:** [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (public domain), 654 strength exercises bundled in `src/data/exercises.json`, with images served from jsDelivr. Rebuild with `npm run data:exercises -- path/to/exercises.json`.
-- **Generator:** `src/lib/generator.ts`. Slot allocation by muscle size, movement-family de-duplication, push/pull awareness, and a preference for loaded lifts when you have the equipment.
-- **Optional sync:** Supabase Auth and Postgres, called from the browser (`src/lib/cloud.ts`) and protected by row-level security. Session details live in `workout_sessions.notes` as JSON; each exercise also gets a readable row in `session_exercises`. Uploads are idempotent (the app's session id is the row id).
+| Layer | Technology |
+| --- | --- |
+| Framework | Next.js 14 (App Router), React 18, TypeScript |
+| Styling and motion | Tailwind CSS with CSS-variable design tokens, Framer Motion, Lucide icons, Inter / Inter Tight |
+| State | Zustand, persisted to `localStorage` (local-first) |
+| Accounts (optional) | Supabase Auth and Postgres, with row-level security |
+| Reports | jsPDF, loaded on demand and run in the browser |
+| Exercise data | [free-exercise-db](https://github.com/yuhonas/free-exercise-db), bundled as JSON; images served from jsDelivr |
+
+### Project structure
 
 ```
 src/
-  app/            Train (/), session, cardio, splits, log, me, API routes
-  components/     body map, exercise media and sheet, train steps, cardio runner
-  lib/            muscles, training, cardio, machines, profile, progress, splits, generator, cloud, report (PDF)
-supabase/
-  schema.sql      tables and row-level security for optional accounts
-  store/          train, session, log (local-first + sync), auth
-  data/           exercises.json
+├─ app/                 Routes: / (Train), /cardio, /splits, /log, /me, /session
+│  ├─ api/v1/           Public JSON API (catalog, generate, swap, health)
+│  ├─ pwa/[size]/       Generated app icons; manifest.ts and apple-icon.tsx sit beside it
+├─ components/          Body map, train steps, cardio runner, sheets, account and report UI
+├─ lib/
+│  ├─ generator.ts      Workout builder: slot allocation, movement de-duplication, push/pull balance
+│  ├─ training.ts       Sets, reps and rest by goal
+│  ├─ cardio.ts         Zones and structured sessions
+│  ├─ machines.ts       ACSM equations → treadmill, bike and rower settings
+│  ├─ profile.ts        Calories, protein, pace, BMI, split recommendation
+│  ├─ progress.ts       Estimated 1RM and personal records
+│  ├─ splits.ts         Weekly split templates
+│  ├─ cloud.ts          Optional Supabase sync (browser → Postgres under RLS)
+│  └─ report.ts         PDF report
+├─ store/               Zustand stores: train, session, log (local-first + sync), auth
+└─ data/exercises.json  654 exercises
+supabase/schema.sql     Tables, policies and trigger for optional accounts
+scripts/                Exercise data build script
 ```
 
-### API
+### Public API
 
-| Route | Auth | Purpose |
-| --- | --- | --- |
-| `GET /api/v1/catalog` | – | Equipment × muscle matrix for counts |
-| `POST /api/v1/workouts/generate` | – | Build a workout |
-| `POST /api/v1/workouts/swap` | – | One replacement or a list of alternatives |
+The app's own pages use these routes; they need no authentication.
 
-Account data does not go through these routes; see `src/lib/cloud.ts`.
+| Route | Purpose |
+| --- | --- |
+| `GET /api/v1/catalog` | Equipment × muscle matrix used for the live counts |
+| `POST /api/v1/workouts/generate` | Build a workout. Body: `{ "equipment": ["dumbbell"], "muscles": ["chest"], "goal": "muscle", "count": 6 }` |
+| `POST /api/v1/workouts/swap` | Get one replacement exercise or a list of alternatives |
+| `GET /api/v1/health` | Health check |
 
-## License
+Account data never passes through these routes; see [`src/lib/cloud.ts`](src/lib/cloud.ts).
 
-MIT. Exercise data and images: [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (Unlicense).
+## Privacy
+
+- **No account (default):** everything stays in your browser's storage. Nothing is sent to a server.
+- **With an account:** synced data (see [What is synced](#what-is-synced)) is stored in the deployment's Supabase project. Only you can read it, as enforced by row-level security.
+- **PDF reports** are generated on your device and never uploaded.
+- **No analytics, ads or trackers** are included.
+
+## Contributing
+
+Contributions are welcome: bug reports, new exercises or splits, translations, accessibility fixes, and better science.
+
+1. Fork the repository and create a branch: `git checkout -b feature/my-change`.
+2. Make your change, then check it with `npm run lint` and `npm run build`.
+3. Open a pull request that describes what changed and why. For anything that changes a recommendation, cite the source.
+
+Please keep the core promise intact: the three-step flow stays front and centre, and nothing requires an account.
+
+## License and credits
+
+- **Code:** [MIT](LICENSE) © WorkoutNow contributors.
+- **Exercise data and images:** [free-exercise-db](https://github.com/yuhonas/free-exercise-db) by yuhonas, released under the Unlicense (public domain).
+- **Fonts:** Inter and Inter Tight by Rasmus Andersson, SIL Open Font License.
