@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 // Training prescription — sets, reps and rest by goal.
 //
 // Ranges follow the ACSM position stand on resistance training progression
@@ -7,9 +8,9 @@
 export type Goal = "strength" | "muscle" | "endurance";
 
 export const GOALS: { key: Goal; label: string; blurb: string }[] = [
-  { key: "strength", label: "Strength", blurb: "Heavy, low reps, long rest" },
-  { key: "muscle", label: "Muscle", blurb: "Moderate load, 6–15 reps" },
-  { key: "endurance", label: "Endurance", blurb: "Lighter, 15–20 reps, short rest" },
+  { key: "strength", get label() { return tr("goals.strength.label"); }, get blurb() { return tr("goals.strength.blurb"); } },
+  { key: "muscle", get label() { return tr("goals.muscle.label"); }, get blurb() { return tr("goals.muscle.blurb"); } },
+  { key: "endurance", get label() { return tr("goals.endurance.label"); }, get blurb() { return tr("goals.endurance.blurb"); } },
 ];
 
 export interface Prescription {
@@ -48,10 +49,10 @@ export function estimateMinutes(items: { sets: number; rest: number }[]): number
 }
 
 export function formatRest(seconds: number): string {
-  if (seconds < 60) return `${seconds}s`;
+  if (seconds < 60) return `${seconds}${tr("common.secShort")}`;
   const m = Math.floor(seconds / 60);
   const s = seconds % 60;
-  return s ? `${m}:${String(s).padStart(2, "0")}` : `${m} min`;
+  return s ? `${m}:${String(s).padStart(2, "0")}` : `${m} ${tr("common.minShort")}`;
 }
 
 export function formatClock(totalSeconds: number): string {

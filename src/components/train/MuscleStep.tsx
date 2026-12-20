@@ -5,10 +5,12 @@ import { Check } from "lucide-react";
 import BodyMap from "../body/BodyMap";
 import { MUSCLES, MUSCLE_PRESETS } from "@/lib/muscles";
 import { useTrain } from "@/store/train";
+import { useI18n } from "@/i18n/I18nProvider";
 
-const GROUPS = ["Upper body", "Arms", "Core", "Lower body"] as const;
+const GROUPS = ["upper", "arms", "core", "lower"] as const;
 
 export default function MuscleStep({ counts }: { counts: Record<string, number> }) {
+  const { t } = useI18n();
   const muscles = useTrain((s) => s.muscles);
   const toggle = useTrain((s) => s.toggleMuscle);
   const setMuscles = useTrain((s) => s.setMuscles);
@@ -35,19 +37,19 @@ export default function MuscleStep({ counts }: { counts: Record<string, number> 
           onHover={setHovered}
           onToggle={toggle}
         />
-        <p className="relative mt-4 text-center text-xs text-muted">Tap a muscle to select it. Tap again to remove.</p>
+        <p className="relative mt-4 text-center text-xs text-muted">{t("train.muscleHint")}</p>
       </div>
 
       <div className="flex flex-col gap-5">
         <div>
-          <div className="eyebrow mb-2.5">Quick picks</div>
+          <div className="eyebrow mb-2.5">{t("train.quickPicks")}</div>
           <div className="flex flex-wrap gap-2">
             {MUSCLE_PRESETS.map((p) => {
               const items = p.items.filter(available);
               const on = items.length > 0 && same(muscles, items);
               return (
                 <button
-                  key={p.label}
+                  key={p.id}
                   onClick={() => setMuscles(on ? [] : items)}
                   className={`chip py-2 text-[13px] ${on ? "border-transparent bg-ink text-on-ink hover:text-on-ink" : ""}`}
                 >
@@ -57,7 +59,7 @@ export default function MuscleStep({ counts }: { counts: Record<string, number> 
             })}
             {muscles.length > 0 && (
               <button onClick={() => setMuscles([])} className="chip border-transparent py-2 text-[13px]">
-                Clear
+                {t("common.clear")}
               </button>
             )}
           </div>
@@ -65,7 +67,7 @@ export default function MuscleStep({ counts }: { counts: Record<string, number> 
 
         {GROUPS.map((g) => (
           <div key={g}>
-            <div className="eyebrow mb-2">{g}</div>
+            <div className="eyebrow mb-2">{t(`muscleGroups.${g}`)}</div>
             <div className="grid grid-cols-2 gap-1.5">
               {MUSCLES.filter((m) => m.group === g).map((m) => {
                 const on = muscles.includes(m.key);
@@ -79,7 +81,7 @@ export default function MuscleStep({ counts }: { counts: Record<string, number> 
                     onPointerEnter={() => setHovered(m.key)}
                     onPointerLeave={() => setHovered(null)}
                     aria-pressed={on}
-                    className={`flex items-center gap-2.5 rounded-2xl border px-3 py-2.5 text-left text-sm transition-all duration-200 disabled:opacity-35 ${
+                    className={`flex items-center gap-2.5 rounded-2xl border px-3 py-2.5 text-start text-sm transition-all duration-200 disabled:opacity-35 ${
                       on
                         ? "border-transparent bg-accent text-on-accent"
                         : hovered === m.key

@@ -28,6 +28,10 @@ import { ACTIVITY, EXPERIENCE, PROFILE_GOALS, bmi, recommendSplit, targets, type
 import { SPLITS } from "@/lib/splits";
 import { bests } from "@/lib/progress";
 import { LB_PER_KG } from "@/lib/training";
+import LanguageSwitcher from "@/components/LanguageSwitcher";
+import { useI18n } from "@/i18n/I18nProvider";
+import { useExName } from "@/i18n/exercises";
+import { fmtList } from "@/i18n";
 
 const GOAL_ICONS: Record<ProfileGoal, typeof Flame> = {
   lose: Flame,
@@ -38,6 +42,7 @@ const GOAL_ICONS: Record<ProfileGoal, typeof Flame> = {
 };
 
 export default function MePage() {
+  const { t } = useI18n();
   const mounted = useMounted();
   const settings = useLog((s) => s.settings);
   const update = useLog((s) => s.updateSettings);
@@ -61,17 +66,17 @@ export default function MePage() {
     <div className="mx-auto max-w-5xl px-4 sm:px-6">
       <section className="pb-6 pt-8 sm:pt-12">
         <div className="eyebrow mb-4 flex items-center gap-2">
-          <span className="h-1.5 w-1.5 rounded-full bg-glow-2" /> You
+          <span className="h-1.5 w-1.5 rounded-full bg-glow-2" /> {t("me.eyebrow")}
         </div>
-        <h1 className="font-display text-[32px] font-bold leading-[1.05] tracking-tight sm:text-5xl">Your goal, your numbers.</h1>
+        <h1 className="font-display text-[32px] font-bold leading-[1.05] tracking-tight sm:text-5xl">{t("me.title")}</h1>
         <p className="mt-2 max-w-xl text-muted sm:text-lg">
-          Optional, stored on this device. It tunes your workouts, cardio and daily targets.
+          {t("me.sub")}
         </p>
       </section>
 
       {/* Goal */}
       <section>
-        <h2 className="mb-3 font-display text-xl font-semibold">What&apos;s your goal?</h2>
+        <h2 className="mb-3 font-display text-xl font-semibold">{t("me.goalQ")}</h2>
         <div className="no-scrollbar -mx-4 flex snap-x scroll-px-4 gap-2.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-5 sm:overflow-visible sm:px-0">
           {PROFILE_GOALS.map((g) => {
             const Icon = GOAL_ICONS[g.key];
@@ -81,7 +86,7 @@ export default function MePage() {
                 key={g.key}
                 onClick={() => setGoal(g.key)}
                 aria-pressed={on}
-                className={`relative flex w-[44vw] max-w-[190px] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-[24px] border p-4 text-left transition active:scale-[0.98] sm:w-auto sm:max-w-none ${
+                className={`relative flex w-[44vw] max-w-[190px] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-[24px] border p-4 text-start transition active:scale-[0.98] sm:w-auto sm:max-w-none ${
                   on ? "border-transparent bg-ink text-on-ink shadow-lift" : "bg-surface/80 hover:bg-raised"
                 }`}
               >
@@ -115,20 +120,21 @@ export default function MePage() {
       </div>
 
       <section id="account" className="mt-10 scroll-mt-24">
-        <h2 className="mb-3 font-display text-xl font-semibold">Account & data</h2>
+        <h2 className="mb-3 font-display text-xl font-semibold">{t("me.accountData")}</h2>
         <div className="grid gap-4 lg:grid-cols-2">
           <AccountCard />
           <DataCard />
         </div>
       </section>
 
-      <p className="mt-10 border-t pt-6 text-xs leading-relaxed text-faint">
-        Calories: Mifflin–St Jeor equation (Mifflin et al., 1990) × activity factor. Deficit and pace: Helms et al., 2014; ACSM
-        position stand, Donnelly et al., 2009. Protein: Morton et al., Br J Sports Med 2018; ACSM/AND/DC 2016. Weekly activity:
-        WHO 2020. Strength estimates: Epley formula. These are population estimates, not medical advice. Speak to a doctor or a
-        registered dietitian for personal guidance, especially if you are pregnant, have a medical condition, or a history of
-        disordered eating.
-      </p>
+      <section id="language" className="mt-10 scroll-mt-24">
+        <h2 className="mb-3 font-display text-xl font-semibold">{t("nav.language")}</h2>
+        <div className="card max-w-md p-2">
+          <LanguageSwitcher inline />
+        </div>
+      </section>
+
+      <p className="mt-10 border-t pt-6 text-xs leading-relaxed text-faint">{t("me.refs")}</p>
     </div>
   );
 }
@@ -136,6 +142,7 @@ export default function MePage() {
 // ── About you ──────────────────────────────────────────────
 
 function AboutYou({ settings, update }: { settings: Settings; update: (p: Partial<Settings>) => void }) {
+  const { t } = useI18n();
   const lb = settings.unit === "lb";
   const showTarget = settings.goal === "lose" || settings.goal === "muscle";
   const num = (v: string, max: number) => {
@@ -151,7 +158,7 @@ function AboutYou({ settings, update }: { settings: Settings; update: (p: Partia
   return (
     <div className="card p-5 sm:p-6">
       <div className="flex items-center justify-between">
-        <h2 className="font-display text-lg font-semibold">About you</h2>
+        <h2 className="font-display text-lg font-semibold">{t("me.aboutYou")}</h2>
         <Segmented
           value={settings.unit}
           options={[
@@ -164,27 +171,27 @@ function AboutYou({ settings, update }: { settings: Settings; update: (p: Partia
       </div>
 
       <div className="mt-4">
-        <Label>Sex</Label>
+        <Label>{t("me.sex")}</Label>
         <Segmented
           value={settings.sex}
           options={[
-            { value: "female", label: "Female" },
-            { value: "male", label: "Male" },
+            { value: "female", label: t("me.female") },
+            { value: "male", label: t("me.male") },
           ]}
           onChange={(v) => update({ sex: v as "male" | "female" })}
         />
-        <p className="mt-1.5 text-[11px] text-faint">Used only for the energy equation.</p>
+        <p className="mt-1.5 text-[11px] text-faint">{t("me.sexNote")}</p>
       </div>
 
       <div className="mt-4 grid grid-cols-3 gap-2">
-        <NumField label="Age" suffix="yrs" value={settings.age} onChange={(v) => update({ age: num(v, 100) && Math.round(num(v, 100)!) })} />
-        <NumField label="Height" suffix="cm" value={settings.heightCm} onChange={(v) => update({ heightCm: num(v, 250) })} />
-        <NumField label="Weight" suffix={settings.unit} value={show(settings.weightKg)} decimal onChange={(v) => update({ weightKg: kgFrom(v) })} />
+        <NumField label={t("me.age")} suffix={t("me.yrs")} value={settings.age} onChange={(v) => update({ age: num(v, 100) && Math.round(num(v, 100)!) })} />
+        <NumField label={t("me.height")} suffix={t("me.cm")} value={settings.heightCm} onChange={(v) => update({ heightCm: num(v, 250) })} />
+        <NumField label={t("me.weight")} suffix={settings.unit} value={show(settings.weightKg)} decimal onChange={(v) => update({ weightKg: kgFrom(v) })} />
       </div>
       {showTarget && (
         <div className="mt-2 grid grid-cols-3 gap-2">
           <NumField
-            label="Target weight"
+            label={t("me.targetWeight")}
             suffix={settings.unit}
             value={show(settings.targetWeightKg)}
             decimal
@@ -194,7 +201,7 @@ function AboutYou({ settings, update }: { settings: Settings; update: (p: Partia
       )}
 
       <div className="mt-5">
-        <Label>Training experience</Label>
+        <Label>{t("me.experience")}</Label>
         <Segmented
           value={settings.experience}
           options={EXPERIENCE.map((e) => ({ value: e.key, label: e.label, hint: e.hint }))}
@@ -203,7 +210,7 @@ function AboutYou({ settings, update }: { settings: Settings; update: (p: Partia
       </div>
 
       <div className="mt-5">
-        <Label>Days you can train each week</Label>
+        <Label>{t("me.daysQ")}</Label>
         <div className="grid grid-cols-5 gap-1.5">
           {[2, 3, 4, 5, 6].map((d) => (
             <button
@@ -220,7 +227,7 @@ function AboutYou({ settings, update }: { settings: Settings; update: (p: Partia
       </div>
 
       <div className="mt-5">
-        <Label>Daily activity</Label>
+        <Label>{t("me.activity")}</Label>
         <div className="grid grid-cols-2 gap-1.5">
           {ACTIVITY.map((a) => {
             const on = settings.activity === a.key;
@@ -228,7 +235,7 @@ function AboutYou({ settings, update }: { settings: Settings; update: (p: Partia
               <button
                 key={a.key}
                 onClick={() => update({ activity: a.key })}
-                className={`rounded-2xl border px-3 py-2.5 text-left transition ${on ? "border-transparent bg-ink text-on-ink" : "bg-sunken hover:bg-raised"}`}
+                className={`rounded-2xl border px-3 py-2.5 text-start transition ${on ? "border-transparent bg-ink text-on-ink" : "bg-sunken hover:bg-raised"}`}
               >
                 <div className="text-[13px] font-medium">{a.label}</div>
                 <div className={`text-[11px] leading-snug ${on ? "opacity-60" : "text-muted"}`}>{a.hint}</div>
@@ -244,13 +251,14 @@ function AboutYou({ settings, update }: { settings: Settings; update: (p: Partia
 // ── Targets ────────────────────────────────────────────────
 
 function TargetsCard({ settings }: { settings: Settings }) {
+  const { t: tt, num } = useI18n();
   const t = targets(settings);
   const b = bmi(settings);
   const lb = settings.unit === "lb";
   const w = (kg: number) => `${Math.abs(Math.round((lb ? kg * LB_PER_KG : kg) * 10) / 10)}`;
-  const missing = [!settings.sex && "sex", !settings.age && "age", !settings.heightCm && "height", !settings.weightKg && "weight"].filter(
-    Boolean
-  ) as string[];
+  const missing = [!settings.sex && "sex", !settings.age && "age", !settings.heightCm && "height", !settings.weightKg && "weight"]
+    .filter(Boolean)
+    .map((k) => tt(`me.missing.${k}`));
 
   return (
     <div className="relative overflow-hidden rounded-3xl border bg-surface/80 p-5 sm:p-6">
@@ -259,32 +267,32 @@ function TargetsCard({ settings }: { settings: Settings }) {
         style={{ background: "radial-gradient(80% 70% at 100% 0%, rgb(var(--glow) / 0.22), transparent 70%)" }}
       />
       <div className="relative">
-        <h2 className="font-display text-lg font-semibold">Daily targets</h2>
+        <h2 className="font-display text-lg font-semibold">{tt("me.dailyTargets")}</h2>
         {missing.length > 0 && (
-          <p className="mt-1 text-sm text-muted">Add your {missing.join(", ")} to calculate calories{settings.weightKg ? "" : " and protein"}.</p>
+          <p className="mt-1 text-sm text-muted">{tt(settings.weightKg ? "me.addCal" : "me.addCalProtein", { list: fmtList(missing) })}</p>
         )}
         <div className="mt-4 grid grid-cols-2 gap-2">
-          <Tile icon={<Flame size={15} />} label="Calories" value={t.calories ? t.calories.toLocaleString() : "—"} unit="kcal" />
-          <Tile icon={<Beef size={15} />} label="Protein" value={t.protein ? `${t.protein[0]}–${t.protein[1]}` : "—"} unit="g" />
-          <Tile icon={<Timer size={15} />} label="Cardio / week" value={String(t.cardioMin)} unit="min" />
-          <Tile icon={<Dumbbell size={15} />} label="Strength / week" value={String(t.strengthDays)} unit="days" />
+          <Tile icon={<Flame size={15} />} label={tt("me.calories")} value={t.calories ? num(t.calories) : "—"} unit={tt("common.kcal")} />
+          <Tile icon={<Beef size={15} />} label={tt("me.protein")} value={t.protein ? `${t.protein[0]}–${t.protein[1]}` : "—"} unit={tt("me.g")} />
+          <Tile icon={<Timer size={15} />} label={tt("me.cardioWeek")} value={String(t.cardioMin)} unit={tt("common.minShort")} />
+          <Tile icon={<Dumbbell size={15} />} label={tt("me.strengthWeek")} value={String(t.strengthDays)} unit={tt("me.daysUnit")} />
         </div>
         <ul className="mt-4 space-y-1.5 text-xs text-muted">
           {t.calories && (
             <li className="flex gap-1.5">
               <Info size={12} className="mt-0.5 shrink-0" />
-              <span>{t.calorieNote} Maintenance ≈{" "}
-              <span className="num text-fg">{t.maintenance?.toLocaleString()}</span> kcal.</span>
+              <span>{t.calorieNote} {tt("me.maintenanceApprox", { kcal: num(t.maintenance ?? 0) })}</span>
             </li>
           )}
           {t.pace && (
             <li className="flex gap-1.5">
               <Info size={12} className="mt-0.5 shrink-0" />
-              <span>Healthy pace: {t.pace[0] < 0 ? "lose" : "gain"}{" "}
-              <span className="num text-fg">
-                {w(Math.min(Math.abs(t.pace[0]), Math.abs(t.pace[1])))}–{w(Math.max(Math.abs(t.pace[0]), Math.abs(t.pace[1])))}
-              </span>{" "}
-              {settings.unit} a week.</span>
+              <span>
+                {tt(t.pace[0] < 0 ? "me.paceLose" : "me.paceGain", {
+                  range: `${w(Math.min(Math.abs(t.pace[0]), Math.abs(t.pace[1])))}–${w(Math.max(Math.abs(t.pace[0]), Math.abs(t.pace[1])))}`,
+                  unit: settings.unit,
+                })}
+              </span>
             </li>
           )}
           <li className="flex gap-1.5">
@@ -294,8 +302,7 @@ function TargetsCard({ settings }: { settings: Settings }) {
           {b && (
             <li className="flex gap-1.5">
               <Info size={12} className="mt-0.5 shrink-0" />
-              <span>BMI <span className="num text-fg">{b.value}</span> ({b.label}). BMI can&apos;t tell muscle from fat, so treat it as a rough
-              guide.</span>
+              <span>{tt("me.bmi", { value: b.value, label: b.label })}</span>
             </li>
           )}
         </ul>
@@ -321,36 +328,35 @@ function Tile({ icon, label, value, unit }: { icon: React.ReactNode; label: stri
 // ── Plan ───────────────────────────────────────────────────
 
 function PlanCard({ settings }: { settings: Settings }) {
+  const { t } = useI18n();
   const recId = recommendSplit(settings);
   const rec = SPLITS.find((s) => s.id === recId)!;
   const current = SPLITS.find((s) => s.id === settings.plan);
   return (
     <div className="card p-5 sm:p-6">
       <div className="flex items-center justify-between">
-        <h2 className="font-display text-lg font-semibold">Weekly plan</h2>
+        <h2 className="font-display text-lg font-semibold">{t("me.weeklyPlan")}</h2>
         <Link href="/splits" className="text-sm text-muted hover:text-fg">
-          All splits
+          {t("me.allSplits")}
         </Link>
       </div>
       {current ? (
         <p className="mt-2 text-sm text-muted">
-          You follow <span className="font-medium text-fg">{current.name}</span>, {current.daysPerWeek} days a week. Today&apos;s session shows on the Train
-          tab.
+          {t("me.following", { name: current.name, days: current.daysPerWeek })}
         </p>
       ) : (
         <p className="mt-2 text-sm text-muted">
-          For {settings.daysPerWeek ?? 3} days a week{settings.experience ? ` and ${EXPERIENCE.find((e) => e.key === settings.experience)!.hint.toLowerCase()} of training` : ""},{" "}
-          <span className="font-medium text-fg">{rec.name}</span> is a good fit.
+          {t("me.goodFit", { days: settings.daysPerWeek ?? 3, name: rec.name })}
         </p>
       )}
       {(!current || current.id !== rec.id) && (
         <button onClick={() => useLog.getState().updateSettings({ plan: rec.id })} className="btn-primary mt-4 h-11 w-full text-sm">
-          <ActivityIcon size={15} /> Follow {rec.name}
+          <ActivityIcon size={15} /> {t("me.followName", { name: rec.name })}
         </button>
       )}
       {current && (
         <button onClick={() => useLog.getState().updateSettings({ plan: undefined })} className="btn-quiet mt-2 h-10 w-full text-sm">
-          Stop following a plan
+          {t("me.stopPlan")}
         </button>
       )}
     </div>
@@ -360,6 +366,8 @@ function PlanCard({ settings }: { settings: Settings }) {
 // ── Records ────────────────────────────────────────────────
 
 function RecordsCard({ sessions, unit }: { sessions: ReturnType<typeof useAllSessions>; unit: "kg" | "lb" }) {
+  const { t, date } = useI18n();
+  const exn = useExName();
   const list = useMemo(
     () =>
       [...bests(sessions).values()]
@@ -371,26 +379,26 @@ function RecordsCard({ sessions, unit }: { sessions: ReturnType<typeof useAllSes
   return (
     <div className="card p-5 sm:p-6">
       <div className="eyebrow flex items-center gap-1.5">
-        <Medal size={13} /> Personal records
+        <Medal size={13} /> {t("me.records")}
       </div>
       {list.length === 0 ? (
         <p className="mt-4 rounded-2xl bg-sunken px-4 py-5 text-center text-sm text-muted">
-          Log weighted sets and your best lifts show up here, with an estimated one-rep max.
+          {t("me.recordsEmpty")}
         </p>
       ) : (
         <ul className="mt-3 divide-y">
           {list.map((b) => (
             <li key={b.id} className="flex items-center gap-3 py-2.5">
               <div className="min-w-0 flex-1">
-                <div className="truncate text-sm font-medium">{b.name}</div>
+                <div className="truncate text-sm font-medium">{exn(b.id, b.name)}</div>
                 <div className="num text-xs text-muted">
                   {f(b.weightKg)} {unit} × {b.reps} ·{" "}
-                  {new Date(b.date).toLocaleDateString(undefined, { month: "short", day: "numeric" })}
+                  {date(b.date, { month: "short", day: "numeric" })}
                 </div>
               </div>
-              <div className="text-right">
+              <div className="text-end">
                 <div className="num font-display text-lg font-semibold">{f(b.e1rm)}</div>
-                <div className="text-[10px] uppercase tracking-wider text-faint">est. 1RM</div>
+                <div className="text-[10px] uppercase tracking-wider text-faint">{t("me.e1rm")}</div>
               </div>
             </li>
           ))}
@@ -403,6 +411,7 @@ function RecordsCard({ sessions, unit }: { sessions: ReturnType<typeof useAllSes
 // ── Data ───────────────────────────────────────────────────
 
 function DataCard() {
+  const { t, locale } = useI18n();
   const [busy, setBusy] = useState(false);
   const sessions = useAllSessions();
   const exportPdf = async () => {
@@ -410,11 +419,11 @@ function DataCard() {
     try {
       const { downloadReport } = await import("@/lib/report");
       const { settings, weights, favorites } = useLog.getState();
-      await downloadReport({ settings, sessions, weights, favorites });
-      toast.success("Report downloaded");
+      await downloadReport({ settings, sessions, weights, favorites }, locale);
+      toast.success(t("me.reportDone"));
     } catch (e) {
       console.error(e);
-      toast.error("Could not create the PDF");
+      toast.error(t("me.reportFail"));
     } finally {
       setBusy(false);
     }
@@ -422,13 +431,13 @@ function DataCard() {
   return (
     <div className="card p-5 sm:p-6">
       <div className="flex items-center gap-2 font-display text-lg font-semibold">
-        <FileText size={18} /> Your report
+        <FileText size={18} /> {t("me.report")}
       </div>
       <p className="mt-1 text-sm text-muted">
-        Download a PDF with your profile, daily targets, weight log, personal bests and every workout. Made on your device.
+        {t("me.reportSub")}
       </p>
       <button onClick={exportPdf} disabled={busy} className="btn-ghost mt-4 h-11 w-full text-sm">
-        {busy ? <Loader2 size={15} className="animate-spin" /> : <Download size={15} />} Export PDF
+        {busy ? <Loader2 size={15} className="animate-spin" /> : <Download size={15} />} {t("me.exportPdf")}
       </button>
     </div>
   );

@@ -44,6 +44,7 @@
 - [Why WorkoutNow](#why-workoutnow)
 - [Features](#features)
 - [Getting started](#getting-started)
+- [Languages](#languages)
 - [Accounts and sync (optional)](#accounts-and-sync-optional)
 - [Deployment](#deployment)
 - [The science](#the-science)
@@ -126,6 +127,17 @@ Open [http://localhost:3000](http://localhost:3000). No API keys, database or ac
 | `npm start` | Serve the production build |
 | `npm run lint` | Run ESLint (the build also type-checks) |
 | `npm run data:exercises -- path/to/exercises.json` | Rebuild `src/data/exercises.json` from a free-exercise-db export |
+
+## Languages
+
+WorkoutNow ships in **English, French (Français) and Arabic (العربية)**. Pick a language from the globe menu in the header or on the *Me* page. The choice is stored in a cookie (`wn-lang`); first visits follow the browser's `Accept-Language`.
+
+- Everything is translated: the interface, cardio zones and sessions, machine settings, splits, profile targets, error messages, and the exported PDF report.
+- All 654 exercises have French and Arabic names and step-by-step instructions (`src/data/i18n/`), loaded only when that language is active. Logged workouts keep the English name and are shown translated by exercise id.
+- Arabic is fully right-to-left (logical CSS properties, mirrored arrows, IBM Plex Sans Arabic and Noto Kufi Arabic fonts). Numbers stay in Western digits (0–9) next to units.
+- The Arabic PDF embeds IBM Plex Sans Arabic (`public/fonts`) and shapes the text with jsPDF's Arabic support.
+
+To add a language: copy `src/i18n/dict/en/` to a new folder, translate, register it in `src/i18n/config.ts` and `src/i18n/index.ts`, and add `names.xx.json` / `exercises.xx.json` under `src/data/i18n/`.
 
 ## Accounts and sync (optional)
 

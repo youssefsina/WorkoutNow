@@ -20,6 +20,9 @@ import type { PlannedExercise } from "@/lib/types";
 import { beep } from "@/lib/sound";
 import { strengthKcal } from "@/lib/profile";
 import { newRecords } from "@/lib/progress";
+import { useI18n } from "@/i18n/I18nProvider";
+import { fmtList } from "@/i18n";
+import { useExName, exName as exNameOf } from "@/i18n/exercises";
 
 function useNow(interval = 1000) {
   const [now, setNow] = useState(() => Date.now());
@@ -31,6 +34,7 @@ function useNow(interval = 1000) {
 }
 
 export default function SessionPage() {
+  const { t } = useI18n();
   const mounted = useMounted();
   const router = useRouter();
   const active = useSession((s) => s.active);
@@ -43,10 +47,10 @@ export default function SessionPage() {
   if (!active) {
     return (
       <div className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center px-6 text-center">
-        <h1 className="font-display text-3xl font-bold">No workout running</h1>
-        <p className="mt-2 text-muted">Build one in three steps, then hit start.</p>
+        <h1 className="font-display text-3xl font-bold">{t("session.none")}</h1>
+        <p className="mt-2 text-muted">{t("session.noneSub")}</p>
         <Link href="/" className="btn-primary mt-6 h-11 px-6 text-sm">
-          Build a workout
+          {t("session.build")}
         </Link>
       </div>
     );
@@ -81,6 +85,7 @@ function SessionView({
   summary: React.ReactNode;
   infoSheet: React.ReactNode;
 }) {
+  const { t, num } = useI18n();
   const active = useSession((s) => s.active)!;
   const { unit } = useLog((s) => s.settings);
   const updateSettings = useLog((s) => s.updateSettings);
@@ -98,7 +103,7 @@ function SessionView({
     <div className="min-h-dvh pb-40">
       <header className="sticky top-0 z-30 border-b bg-bg/70 pt-[env(safe-area-inset-top)] backdrop-blur-2xl">
         <div className="mx-auto flex h-16 max-w-3xl items-center gap-3 px-4">
-          <Link href="/" className="icon-btn h-10 w-10" aria-label="Minimise workout">
+          <Link href="/" className="icon-btn h-10 w-10" aria-label={t("session.minimise")}>
             <ChevronDown size={18} />
           </Link>
           <div className="min-w-0 flex-1 text-center">
@@ -106,7 +111,7 @@ function SessionView({
             <div className="num font-display text-lg font-semibold leading-tight">{formatClock((now - active.startedAt) / 1000)}</div>
           </div>
           <button onClick={onFinish} className="btn-accent h-10 px-5 text-sm">
-            Finish
+            {t("session.finish")}
           </button>
         </div>
         <div className="h-[3px] bg-fg/5">
@@ -116,18 +121,18 @@ function SessionView({
 
       <div className="mx-auto max-w-3xl px-4">
         <div className="mt-5 grid grid-cols-3 gap-2">
-          <Stat label="Sets" value={`${done}/${total}`} />
-          <Stat label={`Volume · ${unit}`} value={Math.round(volume).toLocaleString()} />
+          <Stat label={t("session.sets")} value={`${done}/${total}`} />
+          <Stat label={t("session.volume", { unit })} value={num(Math.round(volume))} />
           <button
             onClick={() => updateSettings({ unit: unit === "kg" ? "lb" : "kg" })}
-            className="rounded-2xl border bg-surface px-3 py-3 text-left transition hover:bg-raised"
+            className="rounded-2xl border bg-surface px-3 py-3 text-start transition hover:bg-raised"
           >
             <div className="font-display text-xl font-semibold">
               <span className={unit === "kg" ? "text-fg" : "text-faint"}>kg</span>
               <span className="mx-1 text-faint">/</span>
               <span className={unit === "lb" ? "text-fg" : "text-faint"}>lb</span>
             </div>
-            <div className="eyebrow mt-0.5">Units</div>
+            <div className="eyebrow mt-0.5">{t("session.units")}</div>
           </button>
         </div>
 
@@ -138,7 +143,7 @@ function SessionView({
         </ol>
 
         <button onClick={onFinish} className="btn-primary mt-8 h-12 w-full text-sm">
-          Finish workout
+          {t("session.finishWorkout")}
         </button>
       </div>
 
@@ -171,6 +176,9 @@ function ExerciseBlock({
   unit: "kg" | "lb";
   onInfo: () => void;
 }) {
+  const { t } = useI18n();
+  const exn = useExName();
+  const exName = exn(ae.ex.id, ae.ex.name);
   const { updateSet, toggleDone, addSet, removeSet, startRest } = useSession.getState();
   const sessions = useAllSessions();
   const ref = useRef<HTMLLIElement>(null);
@@ -200,7 +208,7 @@ function ExerciseBlock({
     >
       <div className="flex items-center gap-3 p-3">
         <button onClick={onInfo} className="group relative shrink-0">
-          <ExerciseMedia id={ae.ex.id} name={ae.ex.name} live={current} className="h-16 w-16 rounded-2xl" />
+          <ExerciseMedia id={ae.ex.id} name={exName} live={current} className="h-16 w-16 rounded-2xl" />
           {finished && (
             <span className="absolute inset-0 flex items-center justify-center rounded-2xl bg-accent/85 text-on-accent">
               <Check size={22} strokeWidth={3} />
@@ -210,26 +218,26 @@ function ExerciseBlock({
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
             <span className="num text-xs text-faint">{String(index + 1).padStart(2, "0")}</span>
-            <span className="truncate font-medium">{ae.ex.name}</span>
+            <span className="truncate font-medium">{exName}</span>
           </div>
           <div className="mt-0.5 truncate text-xs text-muted">
-            {muscleLabel(ae.ex.focus)} · {equipmentLabel(ae.ex.equipment)} · {ae.ex.reps} reps · {formatRest(ae.ex.rest)} rest
+            {t("session.meta", { muscle: muscleLabel(ae.ex.focus), equipment: equipmentLabel(ae.ex.equipment), reps: ae.ex.reps, rest: formatRest(ae.ex.rest) })}
           </div>
         </div>
         <span className="num hidden text-xs text-muted sm:block">
           {doneCount}/{ae.sets.length}
         </span>
-        <button onClick={onInfo} className="icon-btn h-9 w-9 bg-transparent text-muted hover:bg-raised" aria-label="How to">
+        <button onClick={onInfo} className="icon-btn h-9 w-9 bg-transparent text-muted hover:bg-raised" aria-label={t("session.howTo")}>
           <Info size={16} />
         </button>
       </div>
 
       <div className="px-3 pb-3">
         <div className="grid grid-cols-[2rem_1fr_1fr_1fr_2.75rem] items-center gap-2 px-1 pb-1.5 text-[10px] font-medium uppercase tracking-[0.12em] text-faint">
-          <span>Set</span>
-          <span>Previous</span>
+          <span>{t("session.set")}</span>
+          <span>{t("session.previous")}</span>
           <span className="text-center">{unit}</span>
-          <span className="text-center">Reps</span>
+          <span className="text-center">{t("session.repsCol")}</span>
           <span />
         </div>
         <div className="space-y-1.5">
@@ -250,7 +258,8 @@ function ExerciseBlock({
                   placeholder={prev ? fmtWeight(prev.weightKg) : "0"}
                   onChange={(e) => updateSet(index, j, { weight: e.target.value.replace(/[^0-9.,]/g, "") })}
                   className="num h-10 w-full rounded-xl border bg-sunken text-center text-[15px] font-medium outline-none transition placeholder:text-faint focus:border-accent/60"
-                  aria-label={`Set ${j + 1} weight`}
+                  dir="ltr"
+                  aria-label={t("session.weightOf", { n: j + 1 })}
                 />
                 <input
                   inputMode="numeric"
@@ -258,7 +267,8 @@ function ExerciseBlock({
                   placeholder={ae.ex.reps.split("–").pop()?.replace(/\D/g, "") || "10"}
                   onChange={(e) => updateSet(index, j, { reps: e.target.value.replace(/\D/g, "") })}
                   className="num h-10 w-full rounded-xl border bg-sunken text-center text-[15px] font-medium outline-none transition placeholder:text-faint focus:border-accent/60"
-                  aria-label={`Set ${j + 1} reps`}
+                  dir="ltr"
+                  aria-label={t("session.repsOf", { n: j + 1 })}
                 />
                 <button
                   onClick={() => {
@@ -271,7 +281,7 @@ function ExerciseBlock({
                       if (navigator.vibrate) navigator.vibrate(15);
                     }
                   }}
-                  aria-label={s.done ? `Undo set ${j + 1}` : `Complete set ${j + 1}`}
+                  aria-label={s.done ? t("session.undo", { n: j + 1 }) : t("session.complete", { n: j + 1 })}
                   className={`mx-auto flex h-10 w-10 items-center justify-center rounded-xl transition-all duration-200 active:scale-90 ${
                     s.done ? "bg-accent text-on-accent" : "bg-raised text-faint hover:text-fg"
                   }`}
@@ -284,10 +294,10 @@ function ExerciseBlock({
         </div>
         <div className="mt-2 flex gap-2">
           <button onClick={() => addSet(index)} className="btn-quiet h-9 flex-1 text-xs">
-            <Plus size={14} /> Add set
+            <Plus size={14} /> {t("session.addSet")}
           </button>
           {ae.sets.length > 1 && (
-            <button onClick={() => removeSet(index, ae.sets.length - 1)} className="btn-quiet h-9 px-3 text-xs" aria-label="Remove last set">
+            <button onClick={() => removeSet(index, ae.sets.length - 1)} className="btn-quiet h-9 px-3 text-xs" aria-label={t("session.removeLast")}>
               <Minus size={14} />
             </button>
           )}
@@ -298,6 +308,7 @@ function ExerciseBlock({
 }
 
 function RestTimer() {
+  const { t } = useI18n();
   const restUntil = useSession((s) => s.restUntil);
   const restTotal = useSession((s) => s.restTotal);
   const { addRest, stopRest } = useSession.getState();
@@ -314,32 +325,32 @@ function RestTimer() {
     if (left === 0) {
       beep(990, 0.25);
       if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
-      toast("Rest over. Next set.");
+      toast(t("session.restOver"));
       stopRest();
       fired.current = null;
     }
-  }, [left, restUntil, stopRest]);
+  }, [left, restUntil, stopRest]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!restUntil) return null;
 
   return (
     <div className="fixed inset-x-0 bottom-0 z-40 flex justify-center px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-      <div className="flex w-full max-w-md items-center gap-3 rounded-full border bg-surface/90 p-2 pr-3 shadow-lift backdrop-blur-xl">
+      <div className="flex w-full max-w-md items-center gap-3 rounded-full border bg-surface/90 p-2 pe-3 shadow-lift backdrop-blur-xl">
         <Ring value={restTotal ? left / restTotal : 0} size={52} stroke={4} color="rgb(var(--accent))">
           <span className="num text-[13px] font-semibold">{formatClock(left)}</span>
         </Ring>
         <div className="flex-1">
-          <div className="text-sm font-medium">Rest</div>
-          <div className="text-xs text-muted">Breathe. Next set is coming.</div>
+          <div className="text-sm font-medium">{t("session.rest")}</div>
+          <div className="text-xs text-muted">{t("session.restSub")}</div>
         </div>
-        <button onClick={() => addRest(-15)} className="icon-btn h-10 w-10 text-xs font-semibold num" aria-label="Remove 15 seconds">
+        <button onClick={() => addRest(-15)} className="icon-btn h-10 w-10 text-xs font-semibold num" aria-label={t("session.minus15")}>
           −15
         </button>
-        <button onClick={() => addRest(15)} className="icon-btn h-10 w-10 text-xs font-semibold num" aria-label="Add 15 seconds">
+        <button onClick={() => addRest(15)} className="icon-btn h-10 w-10 text-xs font-semibold num" aria-label={t("session.plus15")}>
           +15
         </button>
         <button onClick={stopRest} className="btn-primary h-10 px-4 text-xs">
-          Skip
+          {t("session.skip")}
         </button>
       </div>
     </div>
@@ -359,6 +370,7 @@ function FinishSheet({
   onDiscarded: () => void;
   unit: "kg" | "lb";
 }) {
+  const { t, num } = useI18n();
   const active = useSession((s) => s.active);
   const user = useAuth((s) => s.user);
   const weightKg = useLog((s) => s.settings.weightKg);
@@ -382,15 +394,15 @@ function FinishSheet({
     if (!session) return;
     await useLog.getState().save(session);
     const synced = useLog.getState().sessions.find((s) => s.id === session.id)?.synced;
-    toast.success(synced ? "Saved and synced" : "Saved on this device");
+    toast.success(synced ? t("session.savedSynced") : t("session.savedDevice"));
     const prs = newRecords(session, history);
     if (prs.length) {
       const f = (kg: number) => Math.round(unit === "lb" ? kg * LB_PER_KG : kg);
       toast(
-        `New personal record${prs.length > 1 ? "s" : ""}: ${prs
-          .slice(0, 3)
-          .map((p) => `${p.name} ${f(p.weightKg)} ${unit} × ${p.reps}`)
-          .join(", ")}`,
+        t("session.pr", {
+          count: prs.length,
+          list: fmtList(prs.slice(0, 3).map((p) => `${exNameOf(p.id, p.name)} ${f(p.weightKg)} ${unit} × ${p.reps}`)),
+        }),
         { icon: "🏆", duration: 6000 }
       );
     }
@@ -398,41 +410,41 @@ function FinishSheet({
   };
 
   return (
-    <Sheet open={open} onClose={onClose} title="Finish workout">
+    <Sheet open={open} onClose={onClose} title={t("session.finishWorkout")}>
       <div className="flex flex-col items-center pt-2 text-center">
         <Ring value={total ? done / total : 0} size={132} stroke={8} color="rgb(var(--accent))">
           <div>
             <div className="num font-display text-3xl font-bold">{Math.round((total ? done / total : 0) * 100)}%</div>
-            <div className="eyebrow">complete</div>
+            <div className="eyebrow">{t("session.complete_")}</div>
           </div>
         </Ring>
         <div className="mt-6 grid w-full grid-cols-3 gap-2">
-          <Stat label="Minutes" value={String(minutes)} />
-          <Stat label="Sets" value={`${done}`} />
-          <Stat label={unit} value={Math.round(volume).toLocaleString()} />
+          <Stat label={t("session.minutes")} value={num(minutes)} />
+          <Stat label={t("session.sets")} value={num(done)} />
+          <Stat label={unit} value={num(Math.round(volume))} />
         </div>
         {kcal && done > 0 && (
           <p className="mt-3 text-xs text-muted">
-            ≈ <span className="num text-fg">{kcal}</span> kcal burned (estimate for {Math.round(weightKg!)} kg)
+            {t("session.kcal", { kcal, kg: Math.round(weightKg!) })}
           </p>
         )}
-        {done === 0 && <p className="mt-4 text-sm text-muted">No sets completed yet. Tick sets off as you go.</p>}
+        {done === 0 && <p className="mt-4 text-sm text-muted">{t("session.noneDone")}</p>}
         {!user && cloudEnabled && done > 0 && (
           <p className="mt-4 text-xs text-muted">
-            Saved on this device.{" "}
+            {t("session.savedLocal")}{" "}
             <Link href="/me#account" className="text-fg underline underline-offset-4">
-              Sign in
+              {t("session.signIn")}
             </Link>{" "}
-            (optional) to sync across devices.
+            {t("session.toSync")}
           </p>
         )}
         <div className="mt-6 grid w-full gap-2">
           <button onClick={save} disabled={done === 0} className="btn-accent h-12 text-sm">
-            <Check size={16} strokeWidth={3} /> Save workout
+            <Check size={16} strokeWidth={3} /> {t("session.saveWorkout")}
           </button>
           <div className="grid grid-cols-2 gap-2">
             <button onClick={onClose} className="btn-ghost h-11 text-sm">
-              <X size={15} /> Keep going
+              <X size={15} /> {t("session.keepGoing")}
             </button>
             <button
               onClick={() => {
@@ -442,7 +454,7 @@ function FinishSheet({
               }}
               className={`btn h-11 text-sm ${confirmDiscard ? "bg-z5 text-white" : "btn-ghost text-muted"}`}
             >
-              <Trash2 size={15} /> {confirmDiscard ? "Tap to confirm" : "Discard"}
+              <Trash2 size={15} /> {confirmDiscard ? t("session.confirm") : t("session.discard")}
             </button>
           </div>
         </div>

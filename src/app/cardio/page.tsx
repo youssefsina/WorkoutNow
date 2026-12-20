@@ -21,8 +21,10 @@ import {
   type CardioSession,
 } from "@/lib/cardio";
 import { startOfWeek } from "@/lib/dates";
+import { useI18n } from "@/i18n/I18nProvider";
 
 export default function CardioPage() {
+  const { t } = useI18n();
   const mounted = useMounted();
   const settings = useLog((s) => s.settings);
   const update = useLog((s) => s.updateSettings);
@@ -50,7 +52,7 @@ export default function CardioPage() {
 
   if (!mounted) return <div className="mx-auto max-w-6xl px-4 pt-10 sm:px-6" />;
 
-  const num = (v: string) => {
+  const toNum = (v: string) => {
     const n = parseInt(v);
     return Number.isFinite(n) && n > 0 ? n : undefined;
   };
@@ -59,11 +61,11 @@ export default function CardioPage() {
     <div className="mx-auto max-w-6xl px-4 sm:px-6">
       <section className="pb-8 pt-10 sm:pt-14">
         <div className="eyebrow mb-4 flex items-center gap-2">
-          <span className="h-1.5 w-1.5 rounded-full bg-ember" /> Cardio
+          <span className="h-1.5 w-1.5 rounded-full bg-ember" /> {t("nav.cardio")}
         </div>
-        <h1 className="font-display text-[34px] font-bold leading-[1.05] tracking-tight sm:text-5xl">Train by heart rate.</h1>
+        <h1 className="font-display text-[34px] font-bold leading-[1.05] tracking-tight sm:text-5xl">{t("cardio.title")}</h1>
         <p className="mt-2 max-w-xl text-muted sm:text-lg">
-          Your zones, structured sessions and weekly targets, all based on published research.
+          {t("cardio.sub")}
         </p>
       </section>
 
@@ -74,23 +76,22 @@ export default function CardioPage() {
             <div>
               <div className="flex items-baseline gap-2">
                 <span className="num font-display text-6xl font-bold tracking-tight sm:text-7xl">{hrMax ?? "—"}</span>
-                <span className="font-display text-2xl text-muted">bpm</span>
+                <span className="font-display text-2xl text-muted">{t("cardio.bpm")}</span>
               </div>
               <div className="mt-1 text-sm text-muted">
-                {settings.maxHr ? "Measured max heart rate" : hrMax ? "Estimated max · 208 − 0.7 × age" : "Enter your age to see your zones"}
+                {settings.maxHr ? t("cardio.maxMeasured") : hrMax ? t("cardio.maxEstimated") : t("cardio.enterAge")}
               </div>
             </div>
             <HeartPulse className="text-ember" size={22} />
           </div>
           <div className="mt-6 grid grid-cols-3 gap-2">
-            <Field label="Age" value={settings.age} onChange={(v) => update({ age: num(v) })} placeholder="30" />
-            <Field label="Resting HR" value={settings.restingHr} onChange={(v) => update({ restingHr: num(v) })} placeholder="optional" />
-            <Field label="Max HR" value={settings.maxHr} onChange={(v) => update({ maxHr: num(v) })} placeholder="optional" />
+            <Field label={t("cardio.age")} value={settings.age} onChange={(v) => update({ age: toNum(v) })} placeholder="30" />
+            <Field label={t("cardio.restingHr")} value={settings.restingHr} onChange={(v) => update({ restingHr: toNum(v) })} placeholder={t("common.optional")} />
+            <Field label={t("cardio.maxHr")} value={settings.maxHr} onChange={(v) => update({ maxHr: toNum(v) })} placeholder={t("common.optional")} />
           </div>
           <p className="mt-3 flex items-start gap-1.5 text-xs text-muted">
             <Info size={13} className="mt-px shrink-0" />
-            Age formulas can be off by about 10 bpm. If you know your real max from a test, enter it. Adding resting HR switches
-            to the heart-rate reserve (Karvonen) method.
+            {t("cardio.hrNote")}
           </p>
         </div>
 
@@ -98,13 +99,13 @@ export default function CardioPage() {
           <Ring value={week.moderate / weeklyTarget} size={116} stroke={7} color="rgb(var(--ember))">
             <div className="text-center">
               <div className="num font-display text-2xl font-bold">{week.moderate}</div>
-              <div className="text-[11px] text-muted">/ {weeklyTarget} min</div>
+              <div className="text-[11px] text-muted">/ {weeklyTarget} {t("common.minShort")}</div>
             </div>
           </Ring>
           <div className="min-w-0">
-            <div className="font-display text-lg font-semibold">This week</div>
+            <div className="font-display text-lg font-semibold">{t("cardio.thisWeek")}</div>
             <p className="mt-1 text-sm text-muted">
-              {settings.goal ? plan.cardioNote : "WHO recommends 150–300 min of moderate or 75–150 min of vigorous activity per week. Zone 4–5 minutes count double."}
+              {settings.goal ? plan.cardioNote : t("cardio.whoNote")}
             </p>
             <div className="mt-3 flex items-center gap-2 text-sm">
               <span className="flex gap-1">
@@ -113,7 +114,7 @@ export default function CardioPage() {
                 ))}
               </span>
               <span className="text-muted">
-                <span className="num text-fg">{Math.min(week.strengthDays, 9)}</span>/{plan.strengthDays} strength days
+                {t("cardio.strengthDays", { done: Math.min(week.strengthDays, 9), total: plan.strengthDays })}
               </span>
             </div>
           </div>
@@ -123,8 +124,8 @@ export default function CardioPage() {
       {/* Zones */}
       <section className="mt-12">
         <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
-          <h2 className="font-display text-2xl font-semibold">Your zones</h2>
-          <span className="text-xs text-muted">{usesReserve ? "Heart-rate reserve (Karvonen)" : "% of max heart rate"}</span>
+          <h2 className="font-display text-2xl font-semibold">{t("cardio.yourZones")}</h2>
+          <span className="text-xs text-muted">{usesReserve ? t("cardio.karvonen") : t("cardio.pctMax")}</span>
         </div>
 
         <div className="mb-3 flex h-2.5 overflow-hidden rounded-full">
@@ -142,20 +143,20 @@ export default function CardioPage() {
                   className="flex h-12 w-12 items-center justify-center rounded-2xl font-display text-lg font-bold"
                   style={{ background: `color-mix(in srgb, ${z.color} 18%, transparent)`, color: z.color }}
                 >
-                  Z{z.z}
+                  {t("cardio.zShort", { n: z.z })}
                 </div>
                 <div>
                   <div className="font-medium">{z.name}</div>
                   <div className="num text-xs text-muted">
-                    {Math.round(z.pct[0] * 100)}–{Math.round(z.pct[1] * 100)}% · RPE {z.rpe}
+                    {Math.round(z.pct[0] * 100)}–{Math.round(z.pct[1] * 100)}% · {t("cardio.rpe")} {z.rpe}
                   </div>
                 </div>
                 <div className="col-span-2 text-sm text-muted sm:col-span-1">
                   <span className="text-fg">{z.talk}.</span> {z.purpose}
                 </div>
-                <div className="col-span-2 sm:col-span-1 sm:text-right">
+                <div className="col-span-2 sm:col-span-1 sm:text-end">
                   <span className="num font-display text-2xl font-semibold">{range ? `${range[0]}–${range[1]}` : "—"}</span>
-                  <span className="ml-1 text-xs text-muted">bpm</span>
+                  <span className="ms-1 text-xs text-muted">{t("cardio.bpm")}</span>
                 </div>
               </div>
             );
@@ -166,29 +167,29 @@ export default function CardioPage() {
       {/* Sessions */}
       <section className="mt-12">
         <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
-          <h2 className="font-display text-2xl font-semibold">Sessions</h2>
-          <span className="text-xs text-muted">Settings shown for {machineLabel?.toLowerCase()} · tap a session for the full plan</span>
+          <h2 className="font-display text-2xl font-semibold">{t("cardio.sessions")}</h2>
+          <span className="text-xs text-muted">{t("cardio.settingsFor", { machine: machineLabel ?? "" })}</span>
         </div>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {CARDIO_SESSIONS.map((s) => {
             const minutes = s.adjustable ? durations[s.id] ?? s.adjustable.default : undefined;
             const phases = s.build(minutes);
             const total = totalSeconds(phases);
-            const mainPhase = [...phases].filter((p) => !/warm|cool/i.test(p.label)).sort((a, b) => b.seconds - a.seconds)[0] ?? phases[0];
+            const mainPhase = [...phases].filter((p) => p.key !== "warmup" && p.key !== "cooldown").sort((a, b) => b.seconds - a.seconds)[0] ?? phases[0];
             const main = machineSetting(machine, mainPhase.zone, profile, { allOut: mainPhase.allOut });
             return (
               <button
                 key={s.id}
                 onClick={() => setOpen(s)}
-                className="card group flex flex-col p-5 text-left transition hover:-translate-y-0.5 hover:bg-raised"
+                className="card group flex flex-col p-5 text-start transition hover:-translate-y-0.5 hover:bg-raised"
               >
                 <div className="flex w-full items-center justify-between">
                   <div className="eyebrow">{s.tag}</div>
-                  <ChevronRight size={16} className="text-faint transition group-hover:translate-x-0.5 group-hover:text-fg" />
+                  <ChevronRight size={16} className="flip-rtl text-faint transition group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 group-hover:text-fg" />
                 </div>
                 <div className="mt-2 flex w-full items-baseline justify-between gap-2">
                   <h3 className="font-display text-xl font-semibold">{s.name}</h3>
-                  <span className="num shrink-0 text-sm text-muted">{Math.round(total / 60)} min</span>
+                  <span className="num shrink-0 text-sm text-muted">{Math.round(total / 60)} {t("common.minShort")}</span>
                 </div>
                 <div className="mt-4 flex h-8 w-full items-end gap-[2px] overflow-hidden rounded-lg">
                   {phases.map((p, i) => (
@@ -223,17 +224,8 @@ export default function CardioPage() {
       </section>
 
       <section className="mt-12 border-t pt-6 text-xs leading-relaxed text-faint">
-        <div className="eyebrow mb-2">References</div>
-        <p>
-          Tanaka, Monahan & Seals, J Am Coll Cardiol 2001 (HRmax) · Karvonen et al., 1957 (heart-rate reserve) · Garber et al., ACSM
-          position stand, Med Sci Sports Exerc 2011 (intensity) · Bull et al., WHO guidelines, Br J Sports Med 2020 (weekly targets) ·
-          ACSM&rsquo;s Guidelines for Exercise Testing and Prescription, 11th ed. 2021 (metabolic equations for speed, incline and watts) ·
-          Swain & Leutholtz, Med Sci Sports Exerc 1997 (%HRR ≈ %VO₂R) · Jones & Doust, J Sports Sci 1996 (1 % treadmill grade) ·
-          CDC, Measuring Physical Activity Intensity (talk test) · Coyle & González-Alonso, Exerc Sport Sci Rev 2001 (cardiovascular
-          drift) · Helgerud et al., Med Sci Sports Exerc 2007 (4×4) · Burgomaster et al., J Appl Physiol 2005 (sprint intervals) · Tabata et
-          al., Med Sci Sports Exerc 1996 (20/10). Not medical advice. Check with a doctor before starting vigorous exercise if you
-          have a heart condition.
-        </p>
+        <div className="eyebrow mb-2">{t("cardio.references")}</div>
+        <p>{t("cardio.refsBody")}</p>
       </section>
 
       <Sheet open={!!open} onClose={() => setOpen(null)} title={open?.name} wide>

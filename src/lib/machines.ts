@@ -17,25 +17,26 @@
 // Machines also differ in calibration. Heart rate and the talk test decide.
 
 import type { ZoneIndex } from "./cardio";
+import { tr } from "@/i18n";
 
 export type Machine = "walk" | "run" | "bike" | "row" | "elliptical" | "other";
 
 export const MACHINES: { key: Machine; label: string; short: string }[] = [
-  { key: "walk", label: "Incline walk", short: "Treadmill walk" },
-  { key: "run", label: "Treadmill run", short: "Run" },
-  { key: "bike", label: "Bike", short: "Bike" },
-  { key: "row", label: "Rower", short: "Row" },
-  { key: "elliptical", label: "Elliptical", short: "Elliptical" },
-  { key: "other", label: "Other", short: "Other" },
+  { key: "walk", get label() { return tr("machines.walk.label"); }, get short() { return tr("machines.walk.short"); } },
+  { key: "run", get label() { return tr("machines.run.label"); }, get short() { return tr("machines.run.short"); } },
+  { key: "bike", get label() { return tr("machines.bike.label"); }, get short() { return tr("machines.bike.short"); } },
+  { key: "row", get label() { return tr("machines.row.label"); }, get short() { return tr("machines.row.short"); } },
+  { key: "elliptical", get label() { return tr("machines.elliptical.label"); }, get short() { return tr("machines.elliptical.short"); } },
+  { key: "other", get label() { return tr("machines.other.label"); }, get short() { return tr("machines.other.short"); } },
 ];
 
 export type FitnessLevel = "starter" | "active" | "trained";
 
 /** Typical VO₂max values (ml/kg/min) for adults, from ACSM / Cooper Institute norms (rounded). */
 export const FITNESS: { key: FitnessLevel; label: string; hint: string; vo2max: number }[] = [
-  { key: "starter", label: "Starting out", hint: "Little regular cardio", vo2max: 30 },
-  { key: "active", label: "Active", hint: "Cardio 1–3× a week", vo2max: 38 },
-  { key: "trained", label: "Trained", hint: "Regular endurance training", vo2max: 48 },
+  { key: "starter", get label() { return tr("machines.fitness.starter.label"); }, get hint() { return tr("machines.fitness.starter.hint"); }, vo2max: 30 },
+  { key: "active", get label() { return tr("machines.fitness.active.label"); }, get hint() { return tr("machines.fitness.active.hint"); }, vo2max: 38 },
+  { key: "trained", get label() { return tr("machines.fitness.trained.label"); }, get hint() { return tr("machines.fitness.trained.hint"); }, vo2max: 48 },
 ];
 
 export interface MachineProfile {
@@ -79,7 +80,7 @@ const half = (n: number) => Math.round(n * 2) / 2;
 
 function pace(kmh: number) {
   const s = Math.round(3600 / kmh);
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")} /km`;
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")} ${tr("machines.perKm")}`;
 }
 
 /** Walking: hold a brisk speed and climb; only lower the speed when even 0 % is too hard. */
@@ -96,15 +97,15 @@ export function walkSetting(vo2: number): Setting {
       // Too hard even flat: slow down on 0 %.
       const S = (vo2 - 3.5) / 0.1;
       const k = Math.max(2.5, r1((S * 60) / 1000));
-      return { values: [{ label: "Speed", value: `${k} km/h` }, { label: "Incline", value: "0 %" }] };
+      return { values: [{ label: tr("machines.speed"), value: `${k} km/h` }, { label: tr("machines.incline"), value: "0 %" }] };
     }
     if (g <= MAX_GRADE) {
-      return { values: [{ label: "Speed", value: `${kmh} km/h` }, { label: "Incline", value: `${half(g * 100)} %` }] };
+      return { values: [{ label: tr("machines.speed"), value: `${kmh} km/h` }, { label: tr("machines.incline"), value: `${half(g * 100)} %` }] };
     }
   }
   return {
-    values: [{ label: "Speed", value: "6 km/h" }, { label: "Incline", value: "15 %" }],
-    note: "Walking tops out here. Switch to a jog to reach this zone.",
+    values: [{ label: tr("machines.speed"), value: "6 km/h" }, { label: tr("machines.incline"), value: "15 %" }],
+    note: tr("machines.notes.walkMax"),
   };
 }
 
@@ -114,13 +115,13 @@ export function runSetting(vo2: number): Setting {
   if (kmh < 6.5) {
     // Easier than a jog for this person: walking uphill hits the zone without breaking into a shuffle.
     const walk = walkSetting(vo2);
-    return { values: walk.values, note: "Easier than your jogging pace, so walk this block on an incline." };
+    return { values: walk.values, note: tr("machines.notes.walkInstead") };
   }
   const k = r1(kmh);
   return {
     values: [
-      { label: "Speed", value: `${k} km/h` },
-      { label: "Incline", value: "1 %" },
+      { label: tr("machines.speed"), value: `${k} km/h` },
+      { label: tr("machines.incline"), value: "1 %" },
     ],
     note: pace(k),
   };
@@ -131,9 +132,9 @@ export function bikeSetting(vo2: number, weightKg?: number): Setting {
   return {
     values: [
       weightKg && weightKg >= 30
-        ? { label: "Power", value: `${Math.round((wPerKg * weightKg) / 5) * 5} W` }
-        : { label: "Power", value: `${r1(wPerKg)} W/kg` },
-      { label: "Cadence", value: "80–90 rpm" },
+        ? { label: tr("machines.power"), value: `${Math.round((wPerKg * weightKg) / 5) * 5} W` }
+        : { label: tr("machines.power"), value: `${r1(wPerKg)} W/kg` },
+      { label: tr("machines.cadence"), value: "80–90 rpm" },
     ],
   };
 }
@@ -145,8 +146,8 @@ const ROW: Record<ZoneIndex, string> = { 1: "16–20", 2: "18–22", 3: "22–24
 export function rowSetting(z: ZoneIndex): Setting {
   return {
     values: [
-      { label: "Stroke rate", value: `${ROW[z]} spm` },
-      { label: "Damper", value: "3–5" },
+      { label: tr("machines.strokeRate"), value: `${ROW[z]} spm` },
+      { label: tr("machines.damper"), value: "3–5" },
     ],
   };
 }
@@ -163,18 +164,18 @@ export function machineSetting(
       if (opts.allOut === "supramax" && p.weightKg && p.weightKg >= 30) {
         // Tabata et al. 1996: ~170 % of VO₂max on a cycle ergometer.
         const w = ((1.7 * vo2maxOf(p) - 7) * p.weightKg) / (1.8 * 6.12);
-        return { values: [{ label: "Power", value: `~${Math.round(w / 10) * 10} W` }, { label: "Cadence", value: "90+ rpm" }], note: "≈170 % of VO₂max" };
+        return { values: [{ label: tr("machines.power"), value: `~${Math.round(w / 10) * 10} W` }, { label: tr("machines.cadence"), value: "90+ rpm" }], note: tr("machines.notes.supramax") };
       }
       return {
-        values: [{ label: "Effort", value: "All-out" }, { label: "Resistance", value: "Heavy" }],
-        note: opts.allOut === "sprint" ? "Wingate-style: load ~7.5 % of body mass" : undefined,
+        values: [{ label: tr("machines.effort"), value: tr("machines.allOut") }, { label: tr("machines.resistance"), value: tr("machines.heavy") }],
+        note: opts.allOut === "sprint" ? tr("machines.notes.wingate") : undefined,
       };
     }
-    if (machine === "row") return { values: [{ label: "Effort", value: "All-out" }, { label: "Stroke rate", value: "32+ spm" }] };
+    if (machine === "row") return { values: [{ label: tr("machines.effort"), value: tr("machines.allOut") }, { label: tr("machines.strokeRate"), value: "32+ spm" }] };
     if (machine === "walk" || machine === "run") {
-      return { values: [{ label: "Effort", value: "All-out" }], note: "Sprinting on a moving belt is risky. A bike or rower is safer." };
+      return { values: [{ label: tr("machines.effort"), value: tr("machines.allOut") }], note: tr("machines.notes.beltRisk") };
     }
-    return { values: [{ label: "Effort", value: "All-out" }] };
+    return { values: [{ label: tr("machines.effort"), value: tr("machines.allOut") }] };
   }
   const vo2 = targetVo2(z, p);
   switch (machine) {
@@ -195,17 +196,17 @@ export function machineSetting(
 export function adjustTip(machine: Machine): string {
   switch (machine) {
     case "walk":
-      return "Heart rate too high? Drop the incline 1 %. Too low? Add 1 %. Change speed last.";
+      return tr("machines.tips.walk");
     case "run":
-      return "Heart rate too high? Slow by 0.3–0.5 km/h. Too low? Speed up by the same.";
+      return tr("machines.tips.run");
     case "bike":
-      return "Heart rate too high? Drop 10–15 W. Too low? Add 10–15 W. Keep cadence steady.";
+      return tr("machines.tips.bike");
     case "row":
-      return "Heart rate too high? Drop 2 strokes per minute and keep the stroke long. Damper is not resistance: leave it at 3–5.";
+      return tr("machines.tips.row");
     case "elliptical":
-      return "Resistance levels differ by brand, so there is no universal number. Set a level where heart rate sits in range, then keep it.";
+      return tr("machines.tips.elliptical");
     default:
-      return "Pick a pace that puts your heart rate in range, or use the talk test.";
+      return tr("machines.tips.generic");
   }
 }
 

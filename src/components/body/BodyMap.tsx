@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { BACK, BODY_VIEWBOX, FRONT } from "./paths";
 import { muscleLabel, regionToMuscle } from "@/lib/muscles";
+import { useI18n } from "@/i18n/I18nProvider";
 
 interface Props {
   selected: string[];
@@ -16,6 +17,7 @@ interface Props {
 type Side = "front" | "back";
 
 export default function BodyMap({ selected, counts, hovered, onHover, onToggle, className = "" }: Props) {
+  const { t } = useI18n();
   const wrap = useRef<HTMLDivElement>(null);
   const [tip, setTip] = useState<{ x: number; y: number } | null>(null);
 
@@ -28,7 +30,7 @@ export default function BodyMap({ selected, counts, hovered, onHover, onToggle, 
     const data = side === "front" ? FRONT : BACK;
     return (
       <div className="relative flex flex-1 flex-col items-center">
-        <svg viewBox={BODY_VIEWBOX} className="h-full max-h-[540px] w-full" role="group" aria-label={`${side} view`}>
+        <svg viewBox={BODY_VIEWBOX} className="h-full max-h-[540px] w-full" role="group" aria-label={t(`body.view.${side}`)}>
           {Object.entries(data.regions).map(([region, paths]) => {
             const muscle = regionToMuscle(side, region);
             if (!muscle) return null;
@@ -48,7 +50,7 @@ export default function BodyMap({ selected, counts, hovered, onHover, onToggle, 
                 role="button"
                 tabIndex={available ? 0 : -1}
                 aria-pressed={isOn}
-                aria-label={`${muscleLabel(muscle)}${available ? "" : " (no exercises for your equipment)"}`}
+                aria-label={`${muscleLabel(muscle)}${available ? "" : ` (${t("body.unavailableShort")})`}`}
                 onClick={() => available && onToggle(muscle)}
                 onKeyDown={(e) => {
                   if ((e.key === "Enter" || e.key === " ") && available) {
@@ -78,7 +80,7 @@ export default function BodyMap({ selected, counts, hovered, onHover, onToggle, 
             ))}
           </g>
         </svg>
-        <span className="eyebrow mt-3">{side === "front" ? "Front" : "Back"}</span>
+        <span className="eyebrow mt-3">{t(`body.${side}`)}</span>
       </div>
     );
   };
@@ -88,6 +90,7 @@ export default function BodyMap({ selected, counts, hovered, onHover, onToggle, 
   return (
     <div
       ref={wrap}
+      dir="ltr"
       className={`relative flex select-none gap-2 sm:gap-6 ${className}`}
       onPointerMove={move}
       onPointerLeave={() => setTip(null)}
@@ -101,7 +104,7 @@ export default function BodyMap({ selected, counts, hovered, onHover, onToggle, 
           style={{ left: tip.x, top: tip.y }}
         >
           {muscleLabel(hovered)}
-          {hoveredCount !== null && <span className="ml-1.5 opacity-60 num">{hoveredCount}</span>}
+          {hoveredCount !== null && <span className="ms-1.5 opacity-60 num">{hoveredCount}</span>}
         </div>
       )}
     </div>

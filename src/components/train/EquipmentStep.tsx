@@ -4,8 +4,10 @@ import { Check } from "lucide-react";
 import EquipmentIcon from "../EquipmentIcon";
 import { EQUIPMENT, EQUIPMENT_PRESETS, imageUrl } from "@/lib/muscles";
 import { useTrain } from "@/store/train";
+import { useI18n } from "@/i18n/I18nProvider";
 
 export default function EquipmentStep({ counts }: { counts: Record<string, number> }) {
+  const { t, num } = useI18n();
   const equipment = useTrain((s) => s.equipment);
   const toggle = useTrain((s) => s.toggleEquipment);
   const setEquipment = useTrain((s) => s.setEquipment);
@@ -18,7 +20,7 @@ export default function EquipmentStep({ counts }: { counts: Record<string, numbe
           const on = same(equipment, p.items);
           return (
             <button
-              key={p.label}
+              key={p.id}
               onClick={() => setEquipment(on ? [] : p.items)}
               className={`chip shrink-0 py-2 text-[13px] ${on ? "border-transparent bg-ink text-on-ink hover:text-on-ink" : "bg-surface/60 backdrop-blur"}`}
             >
@@ -28,7 +30,7 @@ export default function EquipmentStep({ counts }: { counts: Record<string, numbe
         })}
         {equipment.length > 0 && (
           <button onClick={() => setEquipment([])} className="chip shrink-0 border-transparent py-2 text-[13px]">
-            Clear
+            {t("common.clear")}
           </button>
         )}
       </div>
@@ -42,7 +44,7 @@ export default function EquipmentStep({ counts }: { counts: Record<string, numbe
               key={e.key}
               onClick={() => toggle(e.key)}
               aria-pressed={on}
-              className={`group relative aspect-[4/5] overflow-hidden rounded-[26px] text-left transition-all duration-300 ease-out active:scale-[0.97] ${
+              className={`group relative aspect-[4/5] overflow-hidden rounded-[26px] text-start transition-all duration-300 ease-out active:scale-[0.97] ${
                 on ? "shadow-glow ring-2 ring-accent" : "ring-1 ring-fg/[0.07] hover:-translate-y-0.5"
               }`}
             >
@@ -83,7 +85,7 @@ export default function EquipmentStep({ counts }: { counts: Record<string, numbe
                 <div>
                   <div className="font-display text-[17px] font-semibold leading-tight tracking-tight sm:text-lg">{e.label}</div>
                   <div className="mt-0.5 text-xs text-white/60">
-                    {n !== undefined ? <span className="num">{n} exercises</span> : e.hint}
+                    {n !== undefined ? <span className="num">{t("common.exercises", { count: n })}</span> : e.hint}
                   </div>
                 </div>
               </div>

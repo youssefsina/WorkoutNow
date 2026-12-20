@@ -8,6 +8,8 @@ import type { PlannedExercise } from "@/lib/types";
 import { equipmentLabel, muscleLabel } from "@/lib/muscles";
 import { formatRest, type Goal } from "@/lib/training";
 import { useLog } from "@/store/log";
+import { useI18n } from "@/i18n/I18nProvider";
+import { useExName, useExInstructions } from "@/i18n/exercises";
 
 interface Props {
   exercise: PlannedExercise | null;
@@ -18,6 +20,9 @@ interface Props {
 }
 
 export default function ExerciseSheet({ exercise, open, onClose, swapContext }: Props) {
+  const { t } = useI18n();
+  const exn = useExName();
+  const steps = useExInstructions(exercise?.id, exercise?.instructions ?? []);
   const [tab, setTab] = useState<"how" | "swap">("how");
   const [alts, setAlts] = useState<PlannedExercise[] | null>(null);
   const [loading, setLoading] = useState(false);
@@ -54,27 +59,27 @@ export default function ExerciseSheet({ exercise, open, onClose, swapContext }: 
   if (!exercise) return null;
 
   return (
-    <Sheet open={open} onClose={onClose} title={exercise.name} wide>
-      <ExerciseMedia id={exercise.id} name={exercise.name} live className="aspect-[16/10] w-full rounded-2xl" />
+    <Sheet open={open} onClose={onClose} title={exn(exercise.id, exercise.name)} wide>
+      <ExerciseMedia id={exercise.id} name={exn(exercise.id, exercise.name)} live className="aspect-[16/10] w-full rounded-2xl" />
 
       <div className="mt-4 flex flex-wrap items-center gap-2">
         <span className="chip">{equipmentLabel(exercise.equipment)}</span>
-        <span className="chip capitalize">{exercise.mechanic}</span>
-        <span className="chip capitalize">{exercise.level}</span>
+        <span className="chip">{t(`mechanic.${exercise.mechanic}`)}</span>
+        <span className="chip">{t(`level.${exercise.level}`)}</span>
         <button
           onClick={() => toggleFavorite({ id: exercise.id, name: exercise.name, focus: exercise.focus })}
-          className={`chip ml-auto ${favorite ? "border-transparent bg-ember/15 text-ember" : ""}`}
+          className={`chip ms-auto ${favorite ? "border-transparent bg-ember/15 text-ember" : ""}`}
         >
           <Heart size={13} className={favorite ? "fill-current" : ""} />
-          {favorite ? "Saved" : "Save"}
+          {favorite ? t("exercise.saved") : t("exercise.save")}
         </button>
       </div>
 
-      <div className="mt-4 grid grid-cols-3 divide-x overflow-hidden rounded-2xl border bg-sunken text-center">
+      <div className="mt-4 grid grid-cols-3 divide-x rtl:divide-x-reverse overflow-hidden rounded-2xl border bg-sunken text-center">
         {[
-          ["Sets", String(exercise.sets)],
-          ["Reps", exercise.reps],
-          ["Rest", formatRest(exercise.rest)],
+          [t("exercise.sets"), String(exercise.sets)],
+          [t("exercise.reps"), exercise.reps],
+          [t("exercise.rest"), formatRest(exercise.rest)],
         ].map(([k, v]) => (
           <div key={k} className="px-2 py-3">
             <div className="font-display text-xl font-semibold num">{v}</div>
@@ -83,18 +88,18 @@ export default function ExerciseSheet({ exercise, open, onClose, swapContext }: 
         ))}
       </div>
       <p className="mt-2 text-xs text-muted">
-        Stop each set with about {exercise.rir} reps left in the tank. Add weight once you hit the top of the rep range on every set.
+        {t("exercise.rir", { rir: exercise.rir })}
       </p>
 
       {swapContext && (
         <div className="mt-5 inline-flex rounded-full bg-raised p-1 text-sm">
-          {(["how", "swap"] as const).map((t) => (
+          {(["how", "swap"] as const).map((k) => (
             <button
-              key={t}
-              onClick={() => setTab(t)}
-              className={`rounded-full px-4 py-1.5 font-medium transition ${tab === t ? "bg-surface text-fg shadow-card" : "text-muted"}`}
+              key={k}
+              onClick={() => setTab(k)}
+              className={`rounded-full px-4 py-1.5 font-medium transition ${tab === k ? "bg-surface text-fg shadow-card" : "text-muted"}`}
             >
-              {t === "how" ? "How to" : "Alternatives"}
+              {k === "how" ? t("exercise.how") : t("exercise.alternatives")}
             </button>
           ))}
         </div>
@@ -104,18 +109,18 @@ export default function ExerciseSheet({ exercise, open, onClose, swapContext }: 
         <>
           <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm">
             <div>
-              <span className="eyebrow mr-2">Primary</span>
+              <span className="eyebrow me-2">{t("exercise.primary")}</span>
               {exercise.primary.map(muscleLabel).join(", ")}
             </div>
             {exercise.secondary.length > 0 && (
               <div>
-                <span className="eyebrow mr-2">Secondary</span>
+                <span className="eyebrow me-2">{t("exercise.secondary")}</span>
                 <span className="text-muted">{exercise.secondary.map(muscleLabel).join(", ")}</span>
               </div>
             )}
           </div>
           <ol className="mt-5 space-y-3">
-            {exercise.instructions.map((step, i) => (
+            {steps.map((step, i) => (
               <li key={i} className="flex gap-3 text-[15px] leading-relaxed">
                 <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-raised text-xs font-semibold num text-muted">
                   {i + 1}
@@ -132,7 +137,7 @@ export default function ExerciseSheet({ exercise, open, onClose, swapContext }: 
               <Loader2 className="animate-spin" />
             </div>
           )}
-          {alts && alts.length === 0 && <p className="py-8 text-center text-sm text-muted">No alternatives with your equipment.</p>}
+          {alts && alts.length === 0 && <p className="py-8 text-center text-sm text-muted">{t("exercise.noAlternatives")}</p>}
           <div className="grid gap-2">
             {alts?.map((a) => (
               <button
@@ -141,13 +146,13 @@ export default function ExerciseSheet({ exercise, open, onClose, swapContext }: 
                   swapContext?.onPick(a);
                   onClose();
                 }}
-                className="group flex items-center gap-3 rounded-2xl border p-2 pr-4 text-left transition hover:bg-raised"
+                className="group flex items-center gap-3 rounded-2xl border p-2 pe-4 text-start transition hover:bg-raised"
               >
-                <ExerciseMedia id={a.id} name={a.name} animate={false} className="h-14 w-14 shrink-0 rounded-xl" />
+                <ExerciseMedia id={a.id} name={exn(a.id, a.name)} animate={false} className="h-14 w-14 shrink-0 rounded-xl" />
                 <div className="min-w-0 flex-1">
-                  <div className="truncate text-sm font-medium">{a.name}</div>
+                  <div className="truncate text-sm font-medium">{exn(a.id, a.name)}</div>
                   <div className="text-xs text-muted">
-                    {equipmentLabel(a.equipment)} · <span className="capitalize">{a.mechanic}</span>
+                    {equipmentLabel(a.equipment)} · <span>{t(`mechanic.${a.mechanic}`)}</span>
                   </div>
                 </div>
                 <Repeat size={15} className="text-faint transition group-hover:text-fg" />

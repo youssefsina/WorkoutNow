@@ -9,6 +9,7 @@ import { MACHINES, cardioKcal, machineSetting, type Machine, type MachineProfile
 import { formatClock } from "@/lib/training";
 import { beep } from "@/lib/sound";
 import { useLog, uid } from "@/store/log";
+import { useI18n } from "@/i18n/I18nProvider";
 
 interface Props {
   session: CardioSession;
@@ -22,9 +23,10 @@ interface Props {
 
 /** Full-screen interval timer. Time is derived from timestamps, so it stays accurate in background tabs. */
 export default function CardioRunner({ session, minutes, hrMax, restingHr, machine, profile, onClose }: Props) {
+  const { t, num } = useI18n();
   const phases = useMemo(() => session.build(minutes), [session, minutes]);
   const total = totalSeconds(phases);
-  const modality = MACHINES.find((m) => m.key === machine)?.label ?? "Cardio";
+  const modality = MACHINES.find((m) => m.key === machine)?.label ?? t("nav.cardio");
   const [startedAt, setStartedAt] = useState<number | null>(null);
   const [pausedAt, setPausedAt] = useState<number | null>(null);
   const [pausedTotal, setPausedTotal] = useState(0);
@@ -139,7 +141,7 @@ export default function CardioRunner({ session, minutes, hrMax, restingHr, machi
       volumeKg: 0,
       cardio: { sessionId: session.id, modality, zoneMinutes: zm },
     });
-    toast.success("Cardio saved");
+    toast.success(t("cardio.saved"));
     onClose();
   };
 
@@ -161,7 +163,7 @@ export default function CardioRunner({ session, minutes, hrMax, restingHr, machi
           />
         ))}
       </div>
-      <div className="absolute -bottom-2 top-0 w-[2px] rounded-full bg-fg" style={{ left: `${(elapsed / total) * 100}%` }} />
+      <div className="absolute -bottom-2 top-0 w-[2px] rounded-full bg-fg" style={{ insetInlineStart: `${(elapsed / total) * 100}%` }} />
     </div>
   );
 
@@ -181,7 +183,7 @@ export default function CardioRunner({ session, minutes, hrMax, restingHr, machi
         <button
           onClick={() => (startedAt && !ended ? setEnded(true) : onClose())}
           className="icon-btn h-10 w-10"
-          aria-label={startedAt ? "End session" : "Close"}
+          aria-label={startedAt ? t("cardio.endSession") : t("common.close")}
         >
           <X size={18} />
         </button>
@@ -197,14 +199,14 @@ export default function CardioRunner({ session, minutes, hrMax, restingHr, machi
       <div className="relative mx-auto flex w-full max-w-xl flex-1 flex-col justify-center px-6">
         {ended ? (
           <div className="text-center">
-            <div className="eyebrow">{done ? "Session complete" : "Session ended"}</div>
+            <div className="eyebrow">{done ? t("cardio.complete") : t("cardio.ended")}</div>
             <div className="num mt-3 font-display text-7xl font-bold">
               {Math.round(zoneMinutesSoFar().reduce((a, b) => a + b, 0))}
             </div>
-            <div className="text-muted">minutes</div>
+            <div className="text-muted">{t("cardio.minutesWord")}</div>
             {cardioKcal(zoneMinutesSoFar(), profile) !== null && (
               <div className="mt-2 text-sm text-muted">
-                ≈ <span className="num text-fg">{cardioKcal(zoneMinutesSoFar(), profile)}</span> kcal (estimate)
+                {t("cardio.kcalEst", { kcal: cardioKcal(zoneMinutesSoFar(), profile)! })}
               </div>
             )}
             <div className="mx-auto mt-8 grid max-w-sm grid-cols-5 gap-1.5">
@@ -212,17 +214,17 @@ export default function CardioRunner({ session, minutes, hrMax, restingHr, machi
                 <div key={i} className="rounded-2xl border bg-surface p-2">
                   <div className="num font-display text-lg font-semibold">{Math.round(m)}</div>
                   <div className="text-[10px] font-semibold" style={{ color: ZONES[i].color }}>
-                    Z{i + 1}
+                    {t("cardio.zShort", { n: i + 1 })}
                   </div>
                 </div>
               ))}
             </div>
             <div className="mx-auto mt-8 grid max-w-sm gap-2">
               <button onClick={save} disabled={elapsed < 30} className="btn-accent h-12 text-sm">
-                <Check size={16} strokeWidth={3} /> Save session
+                <Check size={16} strokeWidth={3} /> {t("cardio.saveSession")}
               </button>
               <button onClick={onClose} className="btn-ghost h-11 text-sm">
-                Discard
+                {t("session.discard")}
               </button>
             </div>
           </div>
@@ -230,7 +232,7 @@ export default function CardioRunner({ session, minutes, hrMax, restingHr, machi
           <>
             <div className="text-center">
               <div className="inline-flex items-center gap-2 rounded-full px-3 py-1 text-sm font-semibold" style={{ background: `color-mix(in srgb, ${zone.color} 18%, transparent)`, color: zone.color }}>
-                Z{zone.z} · {zone.name}
+                {t("cardio.zShort", { n: zone.z })} · {zone.name}
               </div>
               <div className="mt-4 text-lg font-medium">{phase.label}</div>
               <div className="num mt-1 font-display text-[88px] font-bold leading-none tracking-tight sm:text-[120px]">
@@ -239,11 +241,11 @@ export default function CardioRunner({ session, minutes, hrMax, restingHr, machi
               <div className="mt-3 text-muted">
                 {range ? (
                   <>
-                    Target <span className="num font-semibold text-fg">{range[0]}–{range[1]}</span> bpm · RPE {zone.rpe}
+                    {t("cardio.target")} <span className="num font-semibold text-fg">{range[0]}–{range[1]}</span> {t("cardio.bpm")} · {t("cardio.rpe")} {zone.rpe}
                   </>
                 ) : (
                   <>
-                    RPE {zone.rpe} · {zone.talk}
+                    {t("cardio.rpe")} {zone.rpe} · {zone.talk}
                   </>
                 )}
               </div>
@@ -262,12 +264,12 @@ export default function CardioRunner({ session, minutes, hrMax, restingHr, machi
 
             <div className="mt-10">{timeline}</div>
             <div className="mt-4 flex justify-between text-sm text-muted">
-              <span className="truncate pr-3">
+              <span className="truncate pe-3">
                 {next
-                  ? `Next: ${next.label} · Z${next.zone}${nextSetting ? ` · ${nextSetting.values.map((v) => v.value).join(" · ")}` : ""}`
-                  : "Last block"}
+                  ? `${t("cardio.next")}: ${next.label} · ${t("cardio.zShort", { n: next.zone })}${nextSetting ? ` · ${nextSetting.values.map((v) => v.value).join(" · ")}` : ""}`
+                  : t("cardio.lastBlock")}
               </span>
-              <span className="num shrink-0">{Math.round(((total - elapsed) / 60) * 10) / 10} min left</span>
+              <span className="num shrink-0">{t("cardio.minLeft", { n: Math.round(((total - elapsed) / 60) * 10) / 10 })}</span>
             </div>
             {!startedAt && <p className="mx-auto mt-8 max-w-md text-center text-sm text-muted">{session.how}</p>}
           </>
@@ -280,12 +282,12 @@ export default function CardioRunner({ session, minutes, hrMax, restingHr, machi
           <button
             onClick={togglePause}
             className="flex h-20 w-20 items-center justify-center rounded-full bg-ink text-on-ink shadow-lift transition active:scale-95"
-            aria-label={!startedAt ? "Start" : pausedAt ? "Resume" : "Pause"}
+            aria-label={!startedAt ? t("common.start") : pausedAt ? t("train.resume") : t("cardio.pause")}
           >
-            {!startedAt || pausedAt ? <Play size={28} className="ml-1 fill-current" /> : <Pause size={28} className="fill-current" />}
+            {!startedAt || pausedAt ? <Play size={28} className="ms-1 fill-current flip-rtl" /> : <Pause size={28} className="fill-current" />}
           </button>
-          <button onClick={skip} disabled={!startedAt} className="icon-btn h-14 w-14 disabled:opacity-30" aria-label="Skip block">
-            <SkipForward size={20} />
+          <button onClick={skip} disabled={!startedAt} className="icon-btn h-14 w-14 disabled:opacity-30" aria-label={t("cardio.skipBlock")}>
+            <SkipForward size={20} className="flip-rtl" />
           </button>
         </footer>
       )}

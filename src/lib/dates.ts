@@ -1,3 +1,5 @@
+import { fmtDate, tr } from "@/i18n";
+
 /** Monday 00:00 local time of the week containing `d`. */
 export function startOfWeek(d: Date): Date {
   const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
@@ -18,8 +20,8 @@ export function relativeDay(iso: string): string {
       new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()) /
       86400000
   );
-  if (diff === 0) return "Today";
-  if (diff === 1) return "Yesterday";
-  if (diff < 7) return d.toLocaleDateString(undefined, { weekday: "long" });
-  return d.toLocaleDateString(undefined, { day: "numeric", month: "short", year: diff > 300 ? "numeric" : undefined });
+  if (diff === 0) return tr("common.today");
+  if (diff === 1) return tr("common.yesterday");
+  if (diff < 7) return fmtDate(d, { weekday: "long" });
+  return fmtDate(d, { day: "numeric", month: "short", year: diff > 300 ? "numeric" : undefined });
 }

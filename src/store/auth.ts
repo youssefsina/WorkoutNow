@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "@/i18n";
 import { create } from "zustand";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
@@ -18,16 +19,16 @@ interface AuthState {
 }
 
 let started = false;
-const OFF = "Accounts are not enabled on this deployment.";
+const off = () => tr("auth.off");
 const back = () => `${window.location.origin}/me`;
 
 /** Supabase error messages, reworded where they are unclear. */
 function friendly(msg?: string | null): string | null {
   if (!msg) return null;
-  if (/invalid login credentials/i.test(msg)) return "Wrong email or password.";
-  if (/email not confirmed/i.test(msg)) return "Confirm your email first. Check your inbox for the link.";
-  if (/already registered/i.test(msg)) return "That email already has an account. Sign in instead.";
-  if (/rate limit/i.test(msg)) return "Too many attempts. Wait a minute and try again.";
+  if (/invalid login credentials/i.test(msg)) return tr("auth.wrong");
+  if (/email not confirmed/i.test(msg)) return tr("auth.confirm");
+  if (/already registered/i.test(msg)) return tr("auth.exists");
+  if (/rate limit/i.test(msg)) return tr("auth.rate");
   return msg;
 }
 
@@ -53,32 +54,32 @@ export const useAuth = create<AuthState>((set) => ({
 
   signIn: async (email, password) => {
     const sb = supabase();
-    if (!sb) return OFF;
+    if (!sb) return off();
     const { error } = await sb.auth.signInWithPassword({ email: email.trim(), password });
     return friendly(error?.message);
   },
 
   signUp: async (email, password) => {
     const sb = supabase();
-    if (!sb) return { error: OFF, needsConfirm: false };
+    if (!sb) return { error: off(), needsConfirm: false };
     const { data, error } = await sb.auth.signUp({ email: email.trim(), password, options: { emailRedirectTo: back() } });
     // With email confirmation on, an existing address returns a user with no identities.
     if (!error && data.user && data.user.identities?.length === 0) {
-      return { error: "That email already has an account. Sign in instead.", needsConfirm: false };
+      return { error: tr("auth.exists"), needsConfirm: false };
     }
     return { error: friendly(error?.message), needsConfirm: !error && !data.session };
   },
 
   resetPassword: async (email) => {
     const sb = supabase();
-    if (!sb) return OFF;
+    if (!sb) return off();
     const { error } = await sb.auth.resetPasswordForEmail(email.trim(), { redirectTo: back() });
     return friendly(error?.message);
   },
 
   updatePassword: async (password) => {
     const sb = supabase();
-    if (!sb) return OFF;
+    if (!sb) return off();
     const { error } = await sb.auth.updateUser({ password });
     if (!error) set({ recovering: false });
     return friendly(error?.message);

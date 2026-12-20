@@ -6,9 +6,11 @@ import { Cloud, Eye, EyeOff, KeyRound, Loader2, LogOut, Smartphone, ShieldCheck 
 import { useAuth } from "@/store/auth";
 import { useLog } from "@/store/log";
 import { cloudEnabled } from "@/lib/supabase";
+import { useI18n } from "@/i18n/I18nProvider";
 
 /** Optional account: backs up the log and profile and syncs them across devices. */
 export default function AccountCard() {
+  const { t, num, date } = useI18n();
   const { user, ready, recovering, signIn, signUp, signOut, resetPassword, updatePassword } = useAuth();
   const local = useLog((s) => s.sessions.length);
   const unsynced = useLog((s) => s.sessions.filter((x) => !x.synced).length);
@@ -25,11 +27,10 @@ export default function AccountCard() {
     return (
       <div className="card p-5 sm:p-6">
         <div className="flex items-center gap-2 font-medium">
-          <Smartphone size={16} className="text-muted" /> Stored on this device
+          <Smartphone size={16} className="text-muted" /> {t("account.localTitle")}
         </div>
         <p className="mt-2 text-sm text-muted">
-          No account needed. This deployment runs without cloud sync, so everything stays in this browser. Use Export below to keep
-          a backup.
+          {t("account.localBody")}
         </p>
       </div>
     );
@@ -43,20 +44,20 @@ export default function AccountCard() {
       const err = await resetPassword(email);
       setBusy(false);
       if (err) return toast.error(err);
-      setNotice("If that email has an account, a reset link is on its way. Open it on this device.");
+      setNotice(t("account.resetSent"));
       return;
     }
     if (mode === "in") {
       const err = await signIn(email, password);
       setBusy(false);
       if (err) return toast.error(err);
-      toast.success("Signed in. Syncing your data.");
+      toast.success(t("account.signedIn"));
     } else {
       const { error, needsConfirm } = await signUp(email, password);
       setBusy(false);
       if (error) return toast.error(error);
-      if (needsConfirm) setNotice("Check your inbox to confirm your email, then sign in.");
-      else toast.success("Account created. Syncing your data.");
+      if (needsConfirm) setNotice(t("account.checkInbox"));
+      else toast.success(t("account.created"));
     }
   };
 
@@ -71,25 +72,25 @@ export default function AccountCard() {
           setBusy(false);
           if (err) return toast.error(err);
           setPassword("");
-          toast.success("Password updated");
+          toast.success(t("account.pwUpdated"));
         }}
       >
         <div className="flex items-center gap-2 font-display text-lg font-semibold">
-          <KeyRound size={18} /> Set a new password
+          <KeyRound size={18} /> {t("account.newPw")}
         </div>
-        <p className="mt-1 text-sm text-muted">For {user.email}</p>
+        <p className="mt-1 text-sm text-muted">{t("account.for", { email: user.email ?? "" })}</p>
         <input
           type="password"
           required
           minLength={6}
           autoComplete="new-password"
-          placeholder="New password (6+ characters)"
+          placeholder={t("account.newPwPh")}
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           className="field mt-4"
         />
         <button disabled={busy} className="btn-primary mt-2 h-12 w-full text-sm">
-          {busy && <Loader2 size={16} className="animate-spin" />} Save password
+          {busy && <Loader2 size={16} className="animate-spin" />} {t("account.savePw")}
         </button>
       </form>
     );
@@ -104,30 +105,30 @@ export default function AccountCard() {
           </span>
           <div className="min-w-0">
             <div className="truncate font-medium">{user.email}</div>
-            <div className="text-xs text-muted">Synced across your devices</div>
+            <div className="text-xs text-muted">{t("account.synced")}</div>
           </div>
         </div>
         <div className="divide-y border-t">
-          <Row icon={<Cloud size={16} />} label="Sync" value={syncing ? "Syncing…" : unsynced ? `${unsynced} waiting` : "Up to date"} />
-          <Row icon={<Smartphone size={16} />} label="On this device" value={`${local} session${local === 1 ? "" : "s"}`} />
+          <Row icon={<Cloud size={16} />} label={t("account.sync")} value={syncing ? t("log.syncing") : unsynced ? t("account.waiting", { n: unsynced }) : t("account.upToDate")} />
+          <Row icon={<Smartphone size={16} />} label={t("account.onDevice")} value={t("account.sessions", { count: local })} />
           <Row
             icon={<ShieldCheck size={16} />}
-            label="Last synced"
-            value={lastSync ? new Date(lastSync).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }) : "—"}
+            label={t("account.lastSynced")}
+            value={lastSync ? date(lastSync, { dateStyle: "medium", timeStyle: "short" }) : "—"}
           />
         </div>
         <div className="grid grid-cols-2 gap-2 border-t p-3">
           <button onClick={() => useLog.getState().sync()} disabled={syncing} className="btn-ghost h-11 text-sm">
-            {syncing && <Loader2 size={15} className="animate-spin" />} Sync now
+            {syncing && <Loader2 size={15} className="animate-spin" />} {t("account.syncNow")}
           </button>
           <button
             onClick={async () => {
               await signOut();
-              toast("Signed out. Your data stays on this device.");
+              toast(t("account.signedOut"));
             }}
             className="btn-quiet h-11 text-sm"
           >
-            <LogOut size={15} /> Sign out
+            <LogOut size={15} /> {t("account.signOut")}
           </button>
         </div>
       </div>
@@ -137,10 +138,10 @@ export default function AccountCard() {
   return (
     <div className="card p-5 sm:p-6">
       <div className="flex items-center gap-2 font-display text-lg font-semibold">
-        <Cloud size={18} /> Keep your progress
+        <Cloud size={18} /> {t("account.keep")}
       </div>
       <p className="mt-1 text-sm text-muted">
-        Optional. Sign in to back up your workouts and pick up where you left off on any device. Everything works without an account.
+        {t("account.keepBody")}
       </p>
 
       {mode !== "forgot" && (
@@ -154,15 +155,15 @@ export default function AccountCard() {
               }}
               className={`rounded-full py-2 font-medium transition ${mode === m ? "bg-surface text-fg shadow-card" : "text-muted"}`}
             >
-              {m === "in" ? "Sign in" : "Create account"}
+              {m === "in" ? t("nav.signIn") : t("account.create")}
             </button>
           ))}
         </div>
       )}
-      {mode === "forgot" && <p className="mt-4 text-sm">Enter your email and we&apos;ll send you a link to set a new password.</p>}
+      {mode === "forgot" && <p className="mt-4 text-sm">{t("account.forgotBody")}</p>}
 
       <form onSubmit={submit} className="mt-3 space-y-2">
-        <input type="email" required autoComplete="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} className="field" />
+        <input type="email" required autoComplete="email" placeholder={t("account.email")} value={email} onChange={(e) => setEmail(e.target.value)} className="field" />
         {mode !== "forgot" && (
           <div className="relative">
             <input
@@ -170,16 +171,16 @@ export default function AccountCard() {
               required
               minLength={6}
               autoComplete={mode === "in" ? "current-password" : "new-password"}
-              placeholder={mode === "up" ? "Password (6+ characters)" : "Password"}
+              placeholder={mode === "up" ? t("account.pwNew") : t("account.pw")}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="field pr-12"
+              className="field pe-12"
             />
             <button
               type="button"
               onClick={() => setShow((v) => !v)}
-              className="absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-muted hover:text-fg"
-              aria-label={show ? "Hide password" : "Show password"}
+              className="absolute end-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-muted hover:text-fg"
+              aria-label={show ? t("account.hidePw") : t("account.showPw")}
             >
               {show ? <EyeOff size={16} /> : <Eye size={16} />}
             </button>
@@ -187,26 +188,26 @@ export default function AccountCard() {
         )}
         <button disabled={busy || !ready} className="btn-primary h-12 w-full text-sm">
           {busy && <Loader2 size={16} className="animate-spin" />}
-          {mode === "in" ? "Sign in" : mode === "up" ? "Create account" : "Send reset link"}
+          {mode === "in" ? t("nav.signIn") : mode === "up" ? t("account.create") : t("account.sendReset")}
         </button>
       </form>
       <div className="mt-3 text-center text-xs">
         {mode === "in" ? (
           <button onClick={() => { setMode("forgot"); setNotice(null); }} className="text-muted hover:text-fg">
-            Forgot password?
+            {t("account.forgot")}
           </button>
         ) : mode === "forgot" ? (
           <button onClick={() => { setMode("in"); setNotice(null); }} className="text-muted hover:text-fg">
-            Back to sign in
+            {t("account.backSignIn")}
           </button>
         ) : (
-          <span className="text-faint">Your workouts, weight goal and saved exercises sync to your account.</span>
+          <span className="text-faint">{t("account.syncNote")}</span>
         )}
       </div>
       {notice && <p className="mt-3 rounded-2xl bg-accent/15 px-4 py-3 text-center text-sm">{notice}</p>}
       {local > 0 && (
         <p className="mt-3 text-center text-xs text-muted">
-          The <span className="num">{local}</span> session{local === 1 ? "" : "s"} on this device will be uploaded when you sign in.
+          {t("account.willUpload", { count: local })}
         </p>
       )}
     </div>

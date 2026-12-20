@@ -19,12 +19,7 @@ import { useMounted } from "@/hooks/useMounted";
 import { EQUIPMENT, MUSCLE_PRESETS, muscleLabel } from "@/lib/muscles";
 import { estimateMinutes } from "@/lib/training";
 import { scrollToTop } from "@/lib/ui";
-
-const TITLES = [
-  { title: "What can you train with?", sub: "Pick everything you have access to today." },
-  { title: "What do you want to train?", sub: "Tap muscles on the body or pick from the list." },
-  { title: "Your workout", sub: "Swap anything you don't like, then start." },
-];
+import { useI18n } from "@/i18n/I18nProvider";
 
 function autoTitle(muscles: string[]) {
   const preset = MUSCLE_PRESETS.find((p) => p.items.length === muscles.length && p.items.every((m) => muscles.includes(m)));
@@ -34,6 +29,8 @@ function autoTitle(muscles: string[]) {
 }
 
 export default function TrainPage() {
+  const { t, dir: textDir } = useI18n();
+  const sign = textDir === "rtl" ? -1 : 1;
   const mounted = useMounted();
   const router = useRouter();
   const { step, equipment, muscles, workout, loading, title, goal } = useTrain();
@@ -66,7 +63,7 @@ export default function TrainPage() {
     if (step === 1) {
       const ok = await generate();
       if (ok) go(2);
-      else toast.error(useTrain.getState().error || "Could not generate a workout");
+      else toast.error(useTrain.getState().error || t("train.error"));
       return;
     }
     // Start
@@ -85,7 +82,7 @@ export default function TrainPage() {
     if (!st.equipment.length) return; // loadPlan sent us to the equipment step first
     setDir(1);
     const ok = await st.generate();
-    if (!ok) toast.error(useTrain.getState().error || "Could not generate a workout");
+    if (!ok) toast.error(useTrain.getState().error || t("train.error"));
   };
 
   const canNext = step === 0 ? equipment.length > 0 : step === 1 ? muscles.length > 0 && !loading : workout.length > 0;
@@ -95,7 +92,7 @@ export default function TrainPage() {
   const summaries = [
     equipment.length ? EQUIPMENT.filter((e) => equipment.includes(e.key)).map((e) => e.label).join(", ") : "",
     muscles.length ? muscles.map(muscleLabel).join(", ") : "",
-    workout.length ? `${workout.length} exercises · ~${minutes} min` : "",
+    workout.length ? t("train.summary", { exercises: t("common.exercises", { count: workout.length }), minutes }) : "",
   ];
 
   return (
@@ -109,9 +106,9 @@ export default function TrainPage() {
             <span className="pulse-ring absolute inset-0 rounded-full bg-on-accent" />
             <span className="relative h-2.5 w-2.5 rounded-full bg-on-accent" />
           </span>
-          <span className="text-sm font-medium">Workout in progress · {active.title}</span>
-          <span className="ml-auto flex items-center gap-1 text-sm font-semibold">
-            Resume <ArrowRight size={15} />
+          <span className="text-sm font-medium">{t("train.inProgress", { title: active.title })}</span>
+          <span className="ms-auto flex items-center gap-1 text-sm font-semibold">
+            {t("train.resume")} <ArrowRight size={15} className="flip-rtl" />
           </span>
         </Link>
       )}
@@ -122,7 +119,7 @@ export default function TrainPage() {
         <div className={`mb-6 flex justify-center ${planned ? "hidden" : ""}`}>
           <span className="glass inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-medium text-muted">
             <span className="h-1.5 w-1.5 rounded-full bg-accent shadow-[0_0_8px_rgb(var(--accent))]" />
-            {title ? `Split day · ${title}` : "Free · open source · no account needed"}
+            {title ? t("train.splitDay", { title }) : t("train.pill")}
           </span>
         </div>
         <div className="mx-auto max-w-2xl">
@@ -139,17 +136,17 @@ export default function TrainPage() {
         <motion.section
           key={step}
           custom={dir}
-          initial={{ opacity: 0, x: dir * 24 }}
+          initial={{ opacity: 0, x: dir * 24 * sign }}
           animate={{ opacity: 1, x: 0 }}
-          exit={{ opacity: 0, x: dir * -24 }}
+          exit={{ opacity: 0, x: dir * -24 * sign }}
           transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
         >
           <div className="mb-6 sm:mb-8">
             <h1 className="font-display text-[32px] font-bold leading-[1.05] tracking-tight sm:text-5xl">
-              {TITLES[step].title}
+              {t(`train.titles.${(["equipment", "muscles", "workout"] as const)[step]}`)}
             </h1>
             <p className="mt-2 text-muted sm:text-lg">
-              {step === 0 && title ? `Then we'll build ${title}.` : TITLES[step].sub}
+              {step === 0 && title ? t("train.titles.thenBuild", { title }) : t(`train.titles.${(["equipment", "muscles", "workout"] as const)[step]}Sub`)}
             </p>
           </div>
 
@@ -166,18 +163,18 @@ export default function TrainPage() {
             onClick={() => step > 0 && go((step - 1) as 0 | 1)}
             disabled={step === 0}
             className="icon-btn h-11 w-11 shrink-0 bg-transparent hover:bg-raised"
-            aria-label="Back"
+            aria-label={t("common.back")}
           >
-            <ArrowLeft size={18} />
+            <ArrowLeft size={18} className="flip-rtl" />
           </button>
           <div className="min-w-0 flex-1 truncate px-1 text-sm text-muted">
             {step === 0 ? (
-              <span className="num">{equipment.length ? `${equipment.length} selected` : "Select equipment"}</span>
+              <span className="num">{equipment.length ? t("train.bar.selected", { count: equipment.length }) : t("train.bar.selectEquipment")}</span>
             ) : step === 1 ? (
-              <span className="num">{muscles.length ? `${muscles.length} muscle${muscles.length > 1 ? "s" : ""}` : "Select muscles"}</span>
+              <span className="num">{muscles.length ? t("train.bar.muscles", { count: muscles.length }) : t("train.bar.selectMuscles")}</span>
             ) : (
               <span className="num">
-                <span className="font-medium text-fg">~{minutes} min</span> · {totalSets} sets
+                <span className="font-medium text-fg">{t("train.bar.minutes", { count: minutes })}</span> · {t("common.sets", { count: totalSets })}
               </span>
             )}
           </div>
@@ -188,15 +185,15 @@ export default function TrainPage() {
             >
               {step === 1 && loading ? (
                 <>
-                  <Loader2 size={16} className="animate-spin" /> Building
+                  <Loader2 size={16} className="animate-spin" /> {t("train.bar.building")}
                 </>
               ) : step === 2 ? (
                 <>
-                  <Play size={15} className="fill-current" /> {confirmReplace ? "Replace current?" : "Start workout"}
+                  <Play size={15} className="fill-current" /> {confirmReplace ? t("train.bar.replace") : t("train.bar.start")}
                 </>
               ) : (
                 <>
-                  {step === 1 ? "Build workout" : "Continue"} <ArrowRight size={16} />
+                  {step === 1 ? t("train.bar.build") : t("common.continue")} <ArrowRight size={16} className="flip-rtl" />
                 </>
               )}
             </button>

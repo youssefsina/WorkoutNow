@@ -8,16 +8,19 @@ import { CalendarRange, CircleUserRound, Dumbbell, HeartPulse, Moon, Sun, LineCh
 import Logo from "./Logo";
 import { useAuth } from "@/store/auth";
 import { cloudEnabled } from "@/lib/supabase";
+import LanguageSwitcher from "./LanguageSwitcher";
+import { useI18n } from "@/i18n/I18nProvider";
 
 const NAV = [
-  { href: "/", label: "Train", icon: Dumbbell },
-  { href: "/cardio", label: "Cardio", icon: HeartPulse },
-  { href: "/splits", label: "Splits", icon: CalendarRange },
-  { href: "/log", label: "Log", icon: LineChart },
-  { href: "/me", label: "Me", icon: CircleUserRound },
+  { href: "/", label: "nav.train", icon: Dumbbell },
+  { href: "/cardio", label: "nav.cardio", icon: HeartPulse },
+  { href: "/splits", label: "nav.splits", icon: CalendarRange },
+  { href: "/log", label: "nav.log", icon: LineChart },
+  { href: "/me", label: "nav.me", icon: CircleUserRound },
 ];
 
 function ThemeToggle() {
+  const { t } = useI18n();
   const [dark, setDark] = useState(true);
   useEffect(() => setDark(document.documentElement.classList.contains("dark")), []);
   const flip = () => {
@@ -29,13 +32,14 @@ function ThemeToggle() {
     } catch {}
   };
   return (
-    <button onClick={flip} className="icon-btn h-9 w-9 bg-transparent text-muted hover:bg-fg/[0.06] hover:text-fg" aria-label="Toggle theme">
+    <button onClick={flip} className="icon-btn h-9 w-9 bg-transparent text-muted hover:bg-fg/[0.06] hover:text-fg" aria-label={t("nav.theme")}>
       {dark ? <Sun size={17} /> : <Moon size={17} />}
     </button>
   );
 }
 
 function AccountButton() {
+  const { t } = useI18n();
   const user = useAuth((s) => s.user);
   if (!cloudEnabled) return null;
   if (user) {
@@ -44,15 +48,15 @@ function AccountButton() {
       <Link
         href="/me"
         className="hidden h-9 w-9 items-center md:flex justify-center rounded-full bg-accent font-display text-sm font-semibold text-on-accent"
-        aria-label="Account"
+        aria-label={t("nav.account")}
       >
         {initial}
       </Link>
     );
   }
   return (
-    <Link href="/me#account" className="btn-ghost h-8 px-3.5 text-[13px] sm:h-9 sm:px-4">
-      Sign in
+    <Link href="/me#account" className="btn-ghost h-8 whitespace-nowrap px-3.5 text-[13px] sm:h-9 sm:px-4">
+      {t("nav.signIn")}
     </Link>
   );
 }
@@ -64,6 +68,7 @@ function AccountButton() {
  */
 export default function Chrome({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const { t } = useI18n();
   const focus = pathname.startsWith("/session");
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
@@ -76,10 +81,10 @@ export default function Chrome({ children }: { children: React.ReactNode }) {
           <header className="sticky top-0 z-40 pt-[env(safe-area-inset-top)]">
             <div className="absolute inset-0 border-b bg-bg/80 backdrop-blur-2xl backdrop-saturate-150" />
             <div className="relative mx-auto flex h-14 max-w-6xl items-center gap-4 px-4 sm:h-16 sm:px-6">
-              <Link href="/" aria-label="WorkoutNow home" className="shrink-0">
+              <Link href="/" aria-label={t("nav.home")} className="shrink-0">
                 <Logo />
               </Link>
-              <nav className="absolute left-1/2 hidden -translate-x-1/2 items-center rounded-full border bg-surface/60 p-1 backdrop-blur-xl md:flex">
+              <nav className="absolute start-1/2 hidden -translate-x-1/2 rtl:translate-x-1/2 items-center rounded-full border bg-surface/60 p-1 backdrop-blur-xl md:flex">
                 {NAV.map((n) => {
                   const active = isActive(n.href);
                   return (
@@ -95,21 +100,22 @@ export default function Chrome({ children }: { children: React.ReactNode }) {
                           transition={{ type: "spring", stiffness: 500, damping: 38 }}
                         />
                       )}
-                      <span className="relative">{n.label}</span>
+                      <span className="relative">{t(n.label)}</span>
                     </Link>
                   );
                 })}
               </nav>
-              <div className="ml-auto flex items-center gap-1">
+              <div className="ms-auto flex items-center gap-1">
                 <a
                   href="https://github.com/youssefsina/WorkoutNow"
                   target="_blank"
                   rel="noreferrer"
                   className="icon-btn hidden h-9 w-9 bg-transparent text-muted hover:bg-fg/[0.06] hover:text-fg sm:inline-flex"
-                  aria-label="Source code on GitHub"
+                  aria-label={t("nav.source")}
                 >
                   <Github size={17} />
                 </a>
+                <LanguageSwitcher />
                 <ThemeToggle />
                 <AccountButton />
               </div>
@@ -142,7 +148,7 @@ export default function Chrome({ children }: { children: React.ReactNode }) {
                     />
                   )}
                   <Icon size={21} strokeWidth={active ? 2.2 : 1.8} className={`relative ${active ? "text-accent-strong" : ""}`} />
-                  <span className="relative">{n.label}</span>
+                  <span className="relative">{t(n.label)}</span>
                 </Link>
               );
             })}

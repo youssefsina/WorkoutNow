@@ -15,6 +15,7 @@
 // - Strength-training energy cost: 3.5 MET, Compendium of Physical Activities (Herrmann et al., 2024; code 02054).
 
 import type { Goal } from "./training";
+import { tr } from "@/i18n";
 
 export type ProfileGoal = "lose" | "muscle" | "strength" | "endurance" | "health";
 export type Sex = "male" | "female";
@@ -33,29 +34,27 @@ export const PROFILE_GOALS: {
 }[] = [
   {
     key: "lose",
-    label: "Lose weight",
-    short: "Lose fat",
-    blurb: "Lose fat and keep your muscle. Lifting plus a calorie deficit.",
+    get label() { return tr("profile.goals.lose.label"); }, get short() { return tr("profile.goals.lose.short"); }, get blurb() { return tr("profile.goals.lose.blurb"); },
     train: "muscle",
     db: "LOSE_WEIGHT",
   },
-  { key: "muscle", label: "Build muscle", short: "Build muscle", blurb: "Grow muscle with 8–15 rep sets and a small surplus.", train: "muscle", db: "BUILD_MUSCLE" },
-  { key: "strength", label: "Get stronger", short: "Strength", blurb: "Lift heavier on the big lifts with lower reps.", train: "strength", db: "INCREASE_STRENGTH" },
-  { key: "endurance", label: "Improve endurance", short: "Endurance", blurb: "Go longer and recover faster. More cardio, lighter sets.", train: "endurance", db: "IMPROVE_ENDURANCE" },
-  { key: "health", label: "Stay fit & healthy", short: "Health", blurb: "Hit the weekly guidelines and feel good.", train: "muscle", db: "STAY_FIT" },
+  { key: "muscle", get label() { return tr("profile.goals.muscle.label"); }, get short() { return tr("profile.goals.muscle.short"); }, get blurb() { return tr("profile.goals.muscle.blurb"); }, train: "muscle", db: "BUILD_MUSCLE" },
+  { key: "strength", get label() { return tr("profile.goals.strength.label"); }, get short() { return tr("profile.goals.strength.short"); }, get blurb() { return tr("profile.goals.strength.blurb"); }, train: "strength", db: "INCREASE_STRENGTH" },
+  { key: "endurance", get label() { return tr("profile.goals.endurance.label"); }, get short() { return tr("profile.goals.endurance.short"); }, get blurb() { return tr("profile.goals.endurance.blurb"); }, train: "endurance", db: "IMPROVE_ENDURANCE" },
+  { key: "health", get label() { return tr("profile.goals.health.label"); }, get short() { return tr("profile.goals.health.short"); }, get blurb() { return tr("profile.goals.health.blurb"); }, train: "muscle", db: "STAY_FIT" },
 ];
 
 export const EXPERIENCE: { key: Experience; label: string; hint: string }[] = [
-  { key: "beginner", label: "New", hint: "Under 1 year" },
-  { key: "intermediate", label: "Some", hint: "1–3 years" },
-  { key: "advanced", label: "Lots", hint: "3+ years" },
+  { key: "beginner", get label() { return tr("profile.experience.beginner.label"); }, get hint() { return tr("profile.experience.beginner.hint"); } },
+  { key: "intermediate", get label() { return tr("profile.experience.intermediate.label"); }, get hint() { return tr("profile.experience.intermediate.hint"); } },
+  { key: "advanced", get label() { return tr("profile.experience.advanced.label"); }, get hint() { return tr("profile.experience.advanced.hint"); } },
 ];
 
 export const ACTIVITY: { key: Activity; label: string; hint: string; factor: number }[] = [
-  { key: "sedentary", label: "Mostly sitting", hint: "Desk job, little walking", factor: 1.2 },
-  { key: "light", label: "Lightly active", hint: "Training 1–3 days a week", factor: 1.375 },
-  { key: "moderate", label: "Active", hint: "Training 3–5 days a week", factor: 1.55 },
-  { key: "very", label: "Very active", hint: "Hard training 6–7 days or a physical job", factor: 1.725 },
+  { key: "sedentary", get label() { return tr("profile.activity.sedentary.label"); }, get hint() { return tr("profile.activity.sedentary.hint"); }, factor: 1.2 },
+  { key: "light", get label() { return tr("profile.activity.light.label"); }, get hint() { return tr("profile.activity.light.hint"); }, factor: 1.375 },
+  { key: "moderate", get label() { return tr("profile.activity.moderate.label"); }, get hint() { return tr("profile.activity.moderate.hint"); }, factor: 1.55 },
+  { key: "very", get label() { return tr("profile.activity.very.label"); }, get hint() { return tr("profile.activity.very.hint"); }, factor: 1.725 },
 ];
 
 export interface Profile {
@@ -105,7 +104,7 @@ export function targets(p: Profile): Targets {
   const kg = p.weightKg;
   const goal = p.goal ?? "health";
   let calories = tdee;
-  let calorieNote = "Maintenance: what you burn on an average day.";
+  let calorieNote = tr("profile.notes.maintenance");
   let protein: [number, number] | null = kg ? [Math.round(kg * 1.2), Math.round(kg * 1.6)] : null;
   let pace: [number, number] | null = null;
 
@@ -113,13 +112,13 @@ export function targets(p: Profile): Targets {
     if (goal === "lose") {
       const floor = p.sex === "female" ? 1200 : 1500;
       calories = Math.max(floor, tdee - 500);
-      calorieNote = "About 500 kcal under maintenance, for roughly 0.5 kg a week.";
+      calorieNote = tr("profile.notes.lose");
     } else if (goal === "muscle") {
       calories = tdee + 300;
-      calorieNote = "A small surplus. Bigger ones mostly add fat.";
+      calorieNote = tr("profile.notes.muscle");
     } else if (goal === "strength") {
       calories = tdee + 200;
-      calorieNote = "Maintenance or slightly above to fuel heavy sessions.";
+      calorieNote = tr("profile.notes.strength");
     }
     calories = round10(calories!);
   }
@@ -133,10 +132,10 @@ export function targets(p: Profile): Targets {
   const cardioMin = goal === "lose" ? 250 : goal === "endurance" ? 300 : 150;
   const cardioNote =
     goal === "lose"
-      ? "More than 250 min a week is linked to meaningful weight loss."
+      ? tr("profile.cardio.lose")
       : goal === "endurance"
-        ? "The top of the WHO range. Keep most of it in Zone 2."
-        : "The WHO minimum for health. Zone 4–5 minutes count double.";
+        ? tr("profile.cardio.endurance")
+        : tr("profile.cardio.health");
 
   const days = p.daysPerWeek ?? 3;
   const strengthDays = goal === "endurance" ? 2 : Math.max(2, Math.min(days, 6));
@@ -147,7 +146,7 @@ export function targets(p: Profile): Targets {
 export function bmi(p: Profile): { value: number; label: string } | null {
   if (!p.heightCm || !p.weightKg) return null;
   const v = p.weightKg / (p.heightCm / 100) ** 2;
-  const label = v < 18.5 ? "Underweight" : v < 25 ? "Healthy range" : v < 30 ? "Overweight" : "Obesity range";
+  const label = tr(`profile.bmi.${v < 18.5 ? "under" : v < 25 ? "healthy" : v < 30 ? "over" : "obese"}`);
   return { value: Math.round(v * 10) / 10, label };
 }
 

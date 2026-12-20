@@ -3,6 +3,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect } from "react";
 import { X } from "lucide-react";
+import { useI18n } from "@/i18n/I18nProvider";
 
 export default function Sheet({
   open,
@@ -17,6 +18,7 @@ export default function Sheet({
   title?: React.ReactNode;
   wide?: boolean;
 }) {
+  const { t } = useI18n();
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -54,7 +56,7 @@ export default function Sheet({
             <div className="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-fg/15 sm:hidden" aria-hidden />
             <div className="flex items-center justify-between gap-3 px-5 pb-2 pt-3 sm:px-6 sm:pt-4">
               <div className="min-w-0 font-display text-lg font-semibold tracking-tight">{title}</div>
-              <button onClick={onClose} className="icon-btn h-9 w-9 shrink-0" aria-label="Close">
+              <button onClick={onClose} className="icon-btn h-9 w-9 shrink-0" aria-label={t("common.close")}>
                 <X size={17} />
               </button>
             </div>

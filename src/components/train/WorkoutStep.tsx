@@ -11,8 +11,12 @@ import { useLog } from "@/store/log";
 import { GOALS, formatRest } from "@/lib/training";
 import { equipmentLabel, muscleLabel } from "@/lib/muscles";
 import type { PlannedExercise } from "@/lib/types";
+import { useI18n } from "@/i18n/I18nProvider";
+import { useExName } from "@/i18n/exercises";
 
 export default function WorkoutStep() {
+  const { t } = useI18n();
+  const exn = useExName();
   const { workout, goal, count, loading, error, missing, equipment, title } = useTrain();
   const { setGoal, setCount, generate, swap, removeAt, replaceAt } = useTrain.getState();
   const favorites = useLog((s) => s.favorites);
@@ -22,14 +26,14 @@ export default function WorkoutStep() {
   const regen = async (patch?: () => void) => {
     patch?.();
     const ok = await useTrain.getState().generate();
-    if (!ok) toast.error(useTrain.getState().error || "Could not generate");
+    if (!ok) toast.error(useTrain.getState().error || t("train.error"));
   };
 
   const doSwap = async (i: number) => {
     setSwapping(i);
     const ok = await swap(i);
     setSwapping(null);
-    if (!ok) toast("No other option with your equipment");
+    if (!ok) toast(t("train.noOther"));
   };
 
   const active = open !== null ? workout[open] : null;
@@ -58,16 +62,16 @@ export default function WorkoutStep() {
             onClick={() => regen(() => setCount(count - 1))}
             disabled={count <= 3 || loading}
             className="flex h-8 w-8 items-center justify-center rounded-full text-muted transition hover:bg-surface hover:text-fg disabled:opacity-30"
-            aria-label="Fewer exercises"
+            aria-label={t("train.fewer")}
           >
             <Minus size={14} />
           </button>
-          <span className="num min-w-[78px] text-center text-[13px] font-medium">{count} exercises</span>
+          <span className="num min-w-[78px] text-center text-[13px] font-medium">{t("common.exercises", { count })}</span>
           <button
             onClick={() => regen(() => setCount(count + 1))}
             disabled={count >= 12 || loading}
             className="flex h-8 w-8 items-center justify-center rounded-full text-muted transition hover:bg-surface hover:text-fg disabled:opacity-30"
-            aria-label="More exercises"
+            aria-label={t("train.more")}
           >
             <Plus size={14} />
           </button>
@@ -75,7 +79,7 @@ export default function WorkoutStep() {
 
         <button onClick={() => regen()} disabled={loading} className="btn-quiet h-10 px-3.5 text-[13px]">
           <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
-          Shuffle all
+          {t("train.shuffle")}
         </button>
       </div>
 
@@ -83,8 +87,7 @@ export default function WorkoutStep() {
         <div className="mb-4 flex items-start gap-2.5 rounded-2xl border border-z4/25 bg-z4/10 px-4 py-3 text-sm">
           <AlertCircle size={16} className="mt-0.5 shrink-0 text-z4" />
           <span>
-            No {missing.map(muscleLabel).join(", ")} exercises match your equipment. Add equipment in step 1 to cover{" "}
-            {missing.length > 1 ? "them" : "it"}.
+            {t("train.missing", { count: missing.length, muscles: missing.map(muscleLabel).join(", ") })}
           </span>
         </div>
       )}
@@ -93,7 +96,7 @@ export default function WorkoutStep() {
         <div className="card flex flex-col items-center px-6 py-14 text-center">
           <p className="text-muted">{error}</p>
           <button onClick={() => regen()} className="btn-primary mt-5 h-11 px-6 text-sm">
-            Try again
+            {t("common.tryAgain")}
           </button>
         </div>
       )}
@@ -132,7 +135,7 @@ export default function WorkoutStep() {
                 onSwap={() => doSwap(i)}
                 onRemove={() => {
                   removeAt(i);
-                  toast(`Removed ${ex.name}`);
+                  toast(t("train.removed", { name: exn(ex.id, ex.name) }));
                 }}
               />
             </motion.li>
@@ -142,9 +145,9 @@ export default function WorkoutStep() {
 
       {!loading && workout.length === 0 && !error && (
         <div className="card flex flex-col items-center px-6 py-14 text-center">
-          <p className="text-muted">{title ? `Ready to build ${title}.` : "Your workout is empty."}</p>
+          <p className="text-muted">{title ? t("train.readyToBuild", { title }) : t("train.empty")}</p>
           <button onClick={() => generate()} className="btn-primary mt-5 h-11 px-6 text-sm">
-            Generate workout
+            {t("train.generate")}
           </button>
         </div>
       )}
@@ -185,38 +188,41 @@ function ExerciseRow({
   onSwap: () => void;
   onRemove: () => void;
 }) {
+  const { t } = useI18n();
+  const exn = useExName();
+  const name = exn(ex.id, ex.name);
   return (
-    <div className="group card flex items-center gap-3 p-2.5 pr-3 transition hover:bg-raised/60 sm:gap-4 sm:p-3">
-      <button onClick={onOpen} className="relative shrink-0" aria-label={`Open ${ex.name}`}>
-        <ExerciseMedia id={ex.id} name={ex.name} className="h-[76px] w-[76px] rounded-2xl sm:h-20 sm:w-20" />
-        <span className="num absolute left-1.5 top-1.5 rounded-full bg-black/60 px-1.5 py-0.5 text-[10px] font-semibold text-white backdrop-blur">
+    <div className="group card flex items-center gap-3 p-2.5 pe-3 transition hover:bg-raised/60 sm:gap-4 sm:p-3">
+      <button onClick={onOpen} className="relative shrink-0" aria-label={t("train.open", { name })}>
+        <ExerciseMedia id={ex.id} name={name} className="h-[76px] w-[76px] rounded-2xl sm:h-20 sm:w-20" />
+        <span className="num absolute start-1.5 top-1.5 rounded-full bg-black/60 px-1.5 py-0.5 text-[10px] font-semibold text-white backdrop-blur">
           {String(index + 1).padStart(2, "0")}
         </span>
       </button>
 
-      <button onClick={onOpen} className="min-w-0 flex-1 text-left">
+      <button onClick={onOpen} className="min-w-0 flex-1 text-start">
         <div className="flex items-center gap-1.5">
-          <span className="truncate font-medium sm:text-[17px]">{ex.name}</span>
+          <span className="truncate font-medium sm:text-[17px]">{name}</span>
           {favorite && <Heart size={12} className="shrink-0 fill-ember text-ember" />}
         </div>
         <div className="mt-0.5 truncate text-xs text-muted">
           {muscleLabel(ex.focus)} · {equipmentLabel(ex.equipment)}
-          <span className="hidden sm:inline"> · <span className="capitalize">{ex.mechanic}</span></span>
+          <span className="hidden sm:inline"> · <span>{t(`mechanic.${ex.mechanic}`)}</span></span>
         </div>
         <div className="num mt-2 flex items-center gap-2 text-[13px]">
           <span className="font-semibold">
             {ex.sets} × {ex.reps}
           </span>
           <span className="h-1 w-1 rounded-full bg-faint" />
-          <span className="text-muted">{formatRest(ex.rest)} rest</span>
+          <span className="text-muted">{t("train.restAfter", { rest: formatRest(ex.rest) })}</span>
         </div>
       </button>
 
       <div className="flex shrink-0 flex-col gap-1 sm:flex-row">
-        <button onClick={onSwap} disabled={swapping} className="icon-btn h-9 w-9 bg-transparent text-muted hover:bg-surface hover:text-fg" aria-label="Swap exercise" title="Swap">
+        <button onClick={onSwap} disabled={swapping} className="icon-btn h-9 w-9 bg-transparent text-muted hover:bg-surface hover:text-fg" aria-label={t("train.swapExercise")} title={t("train.swap")}>
           {swapping ? <Loader2 size={16} className="animate-spin" /> : <Repeat size={16} />}
         </button>
-        <button onClick={onRemove} className="icon-btn h-9 w-9 bg-transparent text-muted hover:bg-surface hover:text-fg" aria-label="Remove exercise" title="Remove">
+        <button onClick={onRemove} className="icon-btn h-9 w-9 bg-transparent text-muted hover:bg-surface hover:text-fg" aria-label={t("train.removeExercise")} title={t("common.remove")}>
           <X size={16} />
         </button>
       </div>

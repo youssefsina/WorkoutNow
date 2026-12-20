@@ -220,3 +220,45 @@
 @media (prefers-reduced-motion: reduce) {
   .frame-b, .pulse-ring { animation: none; }
 }
+
+/* ---------- Arabic / right-to-left ---------- */
+:lang(ar) {
+  --font-sans: "IBM Plex Sans Arabic";
+  --font-display: "Noto Kufi Arabic Variable";
+}
+:lang(ar) body {
+  font-feature-settings: normal;
+  line-height: 1.7;
+}
+/* Arabic joins letters: no tracking, no negative spacing, no capitals. */
+:lang(ar) *,
+:lang(ar) h1,
+:lang(ar) h2,
+:lang(ar) h3,
+:lang(ar) h4 {
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+:lang(ar) h1,
+:lang(ar) h2,
+:lang(ar) h3 {
+  line-height: 1.35;
+}
+:lang(ar) .eyebrow {
+  font-size: 12px;
+  font-weight: 600;
+}
+/* Numbers, units and Latin brand names stay left-to-right inside Arabic text. */
+.ltr-iso {
+  direction: ltr;
+  unicode-bidi: isolate;
+  display: inline-block;
+}
+/* Arrows that point along the reading direction. */
+[dir="rtl"] .flip-rtl {
+  transform: scaleX(-1);
+}
+
+[dir="rtl"] .num {
+  unicode-bidi: isolate;
+}

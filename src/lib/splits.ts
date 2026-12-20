@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import type { MuscleKey } from "./muscles";
 import type { Goal } from "./training";
 
@@ -138,4 +139,15 @@ export const SPLITS: Split[] = [
   },
 ];
 
-export const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+// Display text follows the active language. The English values above are the dictionary's source.
+for (const sp of SPLITS) {
+  const id = sp.id;
+  for (const f of ["name", "frequency", "level", "best"] as const) {
+    Object.defineProperty(sp, f, { get: () => tr(`splits.${id}.${f}`), enumerable: true });
+  }
+  sp.days.forEach((d, i) => Object.defineProperty(d, "name", { get: () => tr(`splits.${id}.days.${i}`), enumerable: true }));
+}
+
+export function weekdaysShort(): string[] {
+  return tr("common.weekdaysShort").split(",");
+}

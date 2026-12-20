@@ -14,8 +14,12 @@ import { LB_PER_KG } from "@/lib/training";
 import { ZONES, moderateEquivalent } from "@/lib/cardio";
 import { muscleLabel } from "@/lib/muscles";
 import type { LoggedSession } from "@/lib/types";
+import { useI18n } from "@/i18n/I18nProvider";
+import { useExName } from "@/i18n/exercises";
 
 export default function LogPage() {
+  const { t, num } = useI18n();
+  const exn = useExName();
   const mounted = useMounted();
   const sessions = useAllSessions();
   const favorites = useLog((s) => s.favorites);
@@ -52,9 +56,9 @@ export default function LogPage() {
       <section className="flex flex-wrap items-end justify-between gap-4 pb-8 pt-10 sm:pt-14">
         <div>
           <div className="eyebrow mb-4 flex items-center gap-2">
-            <span className="h-1.5 w-1.5 rounded-full bg-accent" /> Log
+            <span className="h-1.5 w-1.5 rounded-full bg-accent" /> {t("nav.log")}
           </div>
-          <h1 className="font-display text-[34px] font-bold leading-[1.05] tracking-tight sm:text-5xl">Your training.</h1>
+          <h1 className="font-display text-[34px] font-bold leading-[1.05] tracking-tight sm:text-5xl">{t("log.title")}</h1>
         </div>
         <SyncBadge signedIn={!!user} syncing={syncing} />
       </section>
@@ -66,8 +70,7 @@ export default function LogPage() {
         >
           <CloudOff size={16} className="shrink-0 text-muted" />
           <span className="text-muted">
-            Your log is saved in this browser. <span className="text-fg">Create a free account</span> (optional) to back it up and
-            sync across devices.
+            {t("log.localNote")} <span className="text-fg">{t("log.createAccount")}</span> {t("log.localNote2")}
           </span>
         </Link>
       )}
@@ -80,41 +83,41 @@ export default function LogPage() {
               <span className="num font-display text-xl font-semibold">{stats.thisWeek}</span>
             </Ring>
             <div>
-              <div className="font-display text-lg font-semibold">Sessions this week</div>
+              <div className="font-display text-lg font-semibold">{t("log.sessionsWeek")}</div>
               <div className="text-sm text-muted">
                 {stats.streak > 0 ? (
                   <>
-                    <span className="num">{stats.streak}</span>-week streak
+                    {t("log.streak", { count: stats.streak })}
                   </>
                 ) : (
-                  "Start a streak this week"
+                  t("log.startStreak")
                 )}
               </div>
             </div>
           </div>
         </div>
 
-        <Tile label="Volume lifted" sub="Last 7 days" value={Math.round(vol).toLocaleString()} unit={unit} />
+        <Tile label={t("log.volumeLifted")} sub={t("log.last7")} value={num(Math.round(vol))} unit={unit} />
         <Tile
-          label="Cardio"
-          sub={`This week · ${stats.moderate}/150 WHO min`}
-          value={String(stats.cardioWeek)}
-          unit="min"
+          label={t("nav.cardio")}
+          sub={t("log.cardioSub", { done: stats.moderate, target: 150 })}
+          value={num(stats.cardioWeek)}
+          unit={t("common.minShort")}
           accent="ember"
         />
       </div>
 
       <section className="mt-12">
-        <h2 className="mb-4 font-display text-2xl font-semibold">History</h2>
+        <h2 className="mb-4 font-display text-2xl font-semibold">{t("log.history")}</h2>
         {sessions.length === 0 ? (
           <div className="card flex flex-col items-center px-6 py-16 text-center">
-            <p className="text-muted">Nothing here yet. Finish a workout or a cardio session and it shows up here.</p>
+            <p className="text-muted">{t("log.empty")}</p>
             <div className="mt-5 flex gap-2">
               <Link href="/" className="btn-primary h-11 px-5 text-sm">
-                Build a workout
+                {t("session.build")}
               </Link>
               <Link href="/cardio" className="btn-ghost h-11 px-5 text-sm">
-                Cardio
+                {t("nav.cardio")}
               </Link>
             </div>
           </div>
@@ -129,20 +132,20 @@ export default function LogPage() {
 
       {favorites.length > 0 && (
         <section className="mt-12">
-          <h2 className="mb-4 font-display text-2xl font-semibold">Saved exercises</h2>
+          <h2 className="mb-4 font-display text-2xl font-semibold">{t("log.saved")}</h2>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-6">
             {favorites.map((f) => (
               <div key={f.id} className="group card overflow-hidden">
-                <ExerciseMedia id={f.id} name={f.name} className="aspect-square w-full" />
+                <ExerciseMedia id={f.id} name={exn(f.id, f.name)} className="aspect-square w-full" />
                 <div className="flex items-start gap-2 p-3">
                   <div className="min-w-0 flex-1">
-                    <div className="line-clamp-2 text-sm font-medium leading-snug">{f.name}</div>
+                    <div className="line-clamp-2 text-sm font-medium leading-snug">{exn(f.id, f.name)}</div>
                     {f.focus && <div className="mt-0.5 text-xs text-muted">{muscleLabel(f.focus)}</div>}
                   </div>
                   <button
                     onClick={() => useLog.getState().toggleFavorite(f)}
                     className="text-ember"
-                    aria-label={`Remove ${f.name} from saved`}
+                    aria-label={t("log.removeSaved", { name: exn(f.id, f.name) })}
                   >
                     <Heart size={15} className="fill-current" />
                   </button>
@@ -157,12 +160,13 @@ export default function LogPage() {
 }
 
 function SyncBadge({ signedIn, syncing }: { signedIn: boolean; syncing: boolean }) {
-  if (!cloudEnabled) return <span className="chip">Saved in this browser</span>;
+  const { t } = useI18n();
+  if (!cloudEnabled) return <span className="chip">{t("log.savedBrowser")}</span>;
   if (!signedIn) return null;
   return (
-    <button onClick={() => useLog.getState().sync()} className="chip" title="Sync now">
+    <button onClick={() => useLog.getState().sync()} className="chip" title={t("log.syncNow")}>
       {syncing ? <Loader2 size={13} className="animate-spin" /> : <Cloud size={13} />}
-      {syncing ? "Syncing" : "Synced"}
+      {syncing ? t("log.syncing") : t("log.synced")}
     </button>
   );
 }
@@ -184,6 +188,7 @@ function Tile({ label, sub, value, unit, accent }: { label: string; sub: string;
 
 /** Three months of dots, one per day; bright dots are training days. */
 function Consistency({ sessions }: { sessions: LoggedSession[] }) {
+  const { date } = useI18n();
   const trained = useMemo(() => new Set(sessions.map((s) => dayKey(new Date(s.completedAt)))), [sessions]);
   const today = new Date();
   const months = [2, 1, 0].map((back) => new Date(today.getFullYear(), today.getMonth() - back, 1));
@@ -196,7 +201,7 @@ function Consistency({ sessions }: { sessions: LoggedSession[] }) {
         const cells = [...Array(lead).fill(null), ...Array.from({ length: daysIn }, (_, i) => i + 1)];
         return (
           <div key={m.toISOString()}>
-            <div className="mb-3 text-center text-sm font-medium">{m.toLocaleDateString(undefined, { month: "short" })}</div>
+            <div className="mb-3 text-center text-sm font-medium">{date(m, { month: "short" })}</div>
             <div className="grid grid-cols-7 gap-x-1 gap-y-1.5 sm:gap-x-2 sm:gap-y-2.5">
               {cells.map((d, i) => {
                 if (d === null) return <span key={i} />;
@@ -228,6 +233,8 @@ function Consistency({ sessions }: { sessions: LoggedSession[] }) {
 }
 
 function SessionRow({ s, unit }: { s: LoggedSession; unit: "kg" | "lb" }) {
+  const { t, num } = useI18n();
+  const exn = useExName();
   const [open, setOpen] = useState(false);
   const [confirm, setConfirm] = useState(false);
   const local = useLog((st) => st.sessions.some((x) => x.id === s.id));
@@ -239,7 +246,7 @@ function SessionRow({ s, unit }: { s: LoggedSession; unit: "kg" | "lb" }) {
 
   return (
     <li className="card overflow-hidden">
-      <button onClick={() => setOpen(!open)} className="flex w-full items-center gap-4 p-4 text-left">
+      <button onClick={() => setOpen(!open)} className="flex w-full items-center gap-4 p-4 text-start">
         <span
           className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${
             s.kind === "cardio" ? "bg-ember/15 text-ember" : "bg-raised text-fg"
@@ -250,13 +257,8 @@ function SessionRow({ s, unit }: { s: LoggedSession; unit: "kg" | "lb" }) {
         <div className="min-w-0 flex-1">
           <div className="truncate font-medium">{s.title}</div>
           <div className="text-xs text-muted">
-            {relativeDay(s.completedAt)} · <span className="num">{s.durationMin}</span> min
-            {s.kind === "strength" && sets > 0 && (
-              <>
-                {" "}
-                · <span className="num">{sets}</span> {sets === 1 ? "set" : "sets"}
-              </>
-            )}
+            {relativeDay(s.completedAt)} · {t("common.minutes", { count: s.durationMin })}
+            {s.kind === "strength" && sets > 0 && <> · {t("common.sets", { count: sets })}</>}
           </div>
         </div>
         {s.kind === "cardio" && s.cardio ? (
@@ -275,8 +277,8 @@ function SessionRow({ s, unit }: { s: LoggedSession; unit: "kg" | "lb" }) {
           </div>
         ) : (
           s.volumeKg > 0 && (
-            <div className="num hidden text-right text-sm sm:block">
-              <span className="font-semibold">{w(s.volumeKg).toLocaleString()}</span> <span className="text-muted">{unit}</span>
+            <div className="num hidden text-end text-sm sm:block">
+              <span className="font-semibold">{num(w(s.volumeKg))}</span> <span className="text-muted">{unit}</span>
             </div>
           )
         )}
@@ -291,7 +293,7 @@ function SessionRow({ s, unit }: { s: LoggedSession; unit: "kg" | "lb" }) {
                 <div key={i} className="rounded-xl bg-sunken p-2 text-center">
                   <div className="num font-semibold">{Math.round(m)}′</div>
                   <div className="text-[10px] font-semibold" style={{ color: ZONES[i].color }}>
-                    Z{i + 1}
+                    {t("cardio.zShort", { n: i + 1 })}
                   </div>
                 </div>
               ))}
@@ -300,7 +302,7 @@ function SessionRow({ s, unit }: { s: LoggedSession; unit: "kg" | "lb" }) {
             <ul className="space-y-2.5">
               {s.exercises.map((e) => (
                 <li key={e.id} className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm">
-                  <span className="font-medium">{e.name}</span>
+                  <span className="font-medium">{exn(e.id, e.name)}</span>
                   <span className="num text-muted">
                     {e.sets.length
                       ? e.sets.map((x) => (x.weightKg ? `${w(x.weightKg)}×${x.reps}` : `${x.reps}`)).join("  ·  ")
@@ -315,7 +317,7 @@ function SessionRow({ s, unit }: { s: LoggedSession; unit: "kg" | "lb" }) {
               onClick={() => (confirm ? useLog.getState().remove(s.id) : setConfirm(true))}
               className={`btn mt-4 h-8 px-3 text-xs ${confirm ? "bg-z5 text-white" : "btn-quiet"}`}
             >
-              <Trash2 size={13} /> {confirm ? "Tap to remove from this device" : "Remove"}
+              <Trash2 size={13} /> {confirm ? t("log.confirmRemove") : t("common.remove")}
             </button>
           )}
         </div>

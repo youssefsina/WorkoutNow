@@ -4,6 +4,13 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { PlannedExercise } from "@/lib/types";
 import type { Goal } from "@/lib/training";
+import { tr } from "@/i18n";
+
+// The API answers in English; show its errors in the active language.
+const API_ERRORS: Record<string, string> = {
+  "Pick at least one piece of equipment and one muscle.": "train.errors.pick",
+  "No exercises match that equipment and those muscles. Try adding equipment.": "train.errors.none",
+};
 
 interface TrainState {
   step: 0 | 1 | 2;
@@ -66,11 +73,11 @@ export const useTrain = create<TrainState>()(
             body: JSON.stringify({ equipment, muscles, goal, count }),
           });
           const json = await res.json();
-          if (!res.ok) throw new Error(json.error || "Could not generate a workout");
+          if (!res.ok) throw new Error(tr(API_ERRORS[json.error] ?? "train.error"));
           set({ workout: json.data.exercises, missing: json.data.missing, loading: false });
           return true;
         } catch (e) {
-          set({ loading: false, error: e instanceof Error ? e.message : "Something went wrong" });
+          set({ loading: false, error: e instanceof TypeError ? tr("train.errors.network") : e instanceof Error ? e.message : tr("train.error") });
           return false;
         }
       },

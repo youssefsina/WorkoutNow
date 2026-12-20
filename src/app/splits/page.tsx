@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowUpRight, Check, Sparkles } from "lucide-react";
-import { SPLITS, WEEKDAYS, type Split, type SplitDay } from "@/lib/splits";
+import { SPLITS, type Split, type SplitDay } from "@/lib/splits";
+import { useI18n } from "@/i18n/I18nProvider";
 import { muscleLabel } from "@/lib/muscles";
 import { GOALS } from "@/lib/training";
 import { useTrain } from "@/store/train";
@@ -14,6 +15,8 @@ import { recommendSplit } from "@/lib/profile";
 const FILTERS = [0, 3, 4, 5, 6];
 
 export default function SplitsPage() {
+  const { t, num } = useI18n();
+  const weekdays = t("common.weekdaysMin").split(",");
   const router = useRouter();
   const [days, setDays] = useState(0);
   const mounted = useMounted();
@@ -39,11 +42,11 @@ export default function SplitsPage() {
     <div className="mx-auto max-w-6xl px-4 sm:px-6">
       <section className="pb-8 pt-10 sm:pt-14">
         <div className="eyebrow mb-4 flex items-center gap-2">
-          <span className="h-1.5 w-1.5 rounded-full bg-z2" /> Splits
+          <span className="h-1.5 w-1.5 rounded-full bg-z2" /> {t("nav.splits")}
         </div>
-        <h1 className="font-display text-[34px] font-bold leading-[1.05] tracking-tight sm:text-5xl">Plan your week.</h1>
+        <h1 className="font-display text-[34px] font-bold leading-[1.05] tracking-tight sm:text-5xl">{t("splits.title")}</h1>
         <p className="mt-2 max-w-xl text-muted sm:text-lg">
-          Proven weekly structures. Tap any day and it becomes today&apos;s workout, built with your equipment.
+          {t("splits.sub")}
         </p>
       </section>
 
@@ -54,7 +57,7 @@ export default function SplitsPage() {
             onClick={() => setDays(d)}
             className={`chip shrink-0 py-2 text-[13px] ${days === d ? "border-transparent bg-ink text-on-ink hover:text-on-ink" : ""}`}
           >
-            {d ? `${d} days / week` : "All"}
+            {d ? t("splits.daysWeek", { count: d }) : t("splits.all")}
           </button>
         ))}
       </div>
@@ -70,15 +73,15 @@ export default function SplitsPage() {
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                   <h2 className="font-display text-xl font-semibold">{split.name}</h2>
                   {plan === split.id ? (
-                    <span className="rounded-full bg-accent px-2 py-0.5 text-[11px] font-semibold text-on-accent">Your plan</span>
+                    <span className="rounded-full bg-accent px-2 py-0.5 text-[11px] font-semibold text-on-accent">{t("splits.yourPlan")}</span>
                   ) : recommended === split.id ? (
                     <span className="inline-flex items-center gap-1 rounded-full bg-glow/20 px-2 py-0.5 text-[11px] font-semibold text-glow-2">
-                      <Sparkles size={11} /> Recommended for you
+                      <Sparkles size={11} /> {t("splits.recommended")}
                     </span>
                   ) : null}
                 </div>
                 <div className="mt-0.5 text-sm text-muted">
-                  <span className="num">{split.daysPerWeek}</span> days · {split.frequency} · {split.level}
+                  {t("splits.days", { count: split.daysPerWeek })} · {split.frequency} · {split.level}
                 </div>
               </div>
             </div>
@@ -91,16 +94,16 @@ export default function SplitsPage() {
                     key={i}
                     disabled={!day}
                     onClick={() => day && train(split, day)}
-                    title={day ? `Train ${day.name}` : "Rest"}
-                    className={`group flex h-16 flex-col justify-between rounded-xl p-1.5 text-left transition ${
+                    title={day ? t("splits.train", { name: day.name }) : t("splits.rest")}
+                    className={`group flex h-16 flex-col justify-between rounded-xl p-1.5 text-start transition ${
                       day ? "bg-raised hover:bg-accent hover:text-on-accent" : "border border-dashed"
                     }`}
                   >
                     <span className={`text-[10px] font-medium uppercase tracking-wider ${day ? "text-muted group-hover:text-on-accent/70" : "text-faint"}`}>
-                      {WEEKDAYS[i].slice(0, 2)}
+                      {weekdays[i]}
                     </span>
                     <span className={`line-clamp-2 text-[11px] font-semibold leading-tight ${day ? "" : "text-faint"}`}>
-                      {day ? day.name.split(" · ")[0] : "Rest"}
+                      {day ? day.name.split(" · ")[0] : t("splits.rest")}
                     </span>
                   </button>
                 );
@@ -115,10 +118,10 @@ export default function SplitsPage() {
               >
                 {plan === split.id ? (
                   <>
-                    <Check size={14} strokeWidth={3} /> Following
+                    <Check size={14} strokeWidth={3} /> {t("splits.following")}
                   </>
                 ) : (
-                  "Follow"
+                  t("splits.follow")
                 )}
               </button>
             </div>
@@ -126,16 +129,15 @@ export default function SplitsPage() {
             <ul className="mt-4 divide-y border-t">
               {split.days.map((day) => (
                 <li key={day.name}>
-                  <button onClick={() => train(split, day)} className="group flex w-full items-center gap-3 py-3 text-left">
+                  <button onClick={() => train(split, day)} className="group flex w-full items-center gap-3 py-3 text-start">
                     <div className="min-w-0 flex-1">
                       <div className="text-sm font-medium">{day.name}</div>
                       <div className="truncate text-xs text-muted">
-                        {day.muscles.map(muscleLabel).join(", ")} · {GOALS.find((g) => g.key === day.goal)?.label} ·{" "}
-                        <span className="num">{day.exercises}</span> exercises
+                        {day.muscles.map(muscleLabel).join(", ")} · {GOALS.find((g) => g.key === day.goal)?.label} · {t("common.exercises", { count: day.exercises })}
                       </div>
                     </div>
                     <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-raised text-muted transition group-hover:bg-accent group-hover:text-on-accent">
-                      <ArrowUpRight size={15} />
+                      <ArrowUpRight size={15} className="flip-rtl" />
                     </span>
                   </button>
                 </li>
@@ -146,12 +148,8 @@ export default function SplitsPage() {
       </div>
 
       <section className="mt-12 border-t pt-6 text-xs leading-relaxed text-faint">
-        <div className="eyebrow mb-2">What the research says</div>
-        <p>
-          Training each muscle at least twice a week tends to beat once a week for growth (Schoenfeld et al., Sports Med 2016), and
-          about 10 or more hard sets per muscle per week gives more growth than fewer (Schoenfeld et al., J Sports Sci 2017). When
-          weekly volume is equal, the split matters much less than showing up. Pick the one you can stick to.
-        </p>
+        <div className="eyebrow mb-2">{t("splits.research")}</div>
+        <p>{t("splits.researchBody")}</p>
       </section>
     </div>
   );

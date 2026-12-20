@@ -14,6 +14,8 @@
 // - Talk test: CDC, "Measuring Physical Activity Intensity"; Persinger et al., Med Sci Sports Exerc 2004.
 // - Cardiovascular drift: Coyle & González-Alonso, Exerc Sport Sci Rev 2001.
 
+import { tr } from "@/i18n";
+
 export type ZoneIndex = 1 | 2 | 3 | 4 | 5;
 
 export interface Zone {
@@ -31,53 +33,52 @@ export interface Zone {
 export const ZONES: Zone[] = [
   {
     z: 1,
-    name: "Recovery",
+    get name() { return tr("cardio.zones.1.name"); },
     pct: [0.5, 0.6],
     rpe: "1–2",
-    talk: "Full conversation, nose breathing",
-    purpose: "Warm-ups, cool-downs and active recovery between hard days.",
-    cues: ["Breathing barely raised", "You could chat or even sing", "Feels almost too easy"],
+    get talk() { return tr("cardio.zones.1.talk"); },
+    get purpose() { return tr("cardio.zones.1.purpose"); },
+    get cues() { return tr("cardio.zones.1.cues").split("|"); },
     color: "rgb(var(--z1))",
   },
   {
     z: 2,
-    name: "Endurance",
+    get name() { return tr("cardio.zones.2.name"); },
     pct: [0.6, 0.7],
     rpe: "3–4",
-    talk: "Full sentences, steady breathing",
-    purpose:
-      "Aerobic base. Builds mitochondria, capillaries and fat oxidation. Most endurance volume belongs here.",
-    cues: ["Breathing a little faster", "You can hold a conversation comfortably", "You could keep going for an hour or more"],
+    get talk() { return tr("cardio.zones.2.talk"); },
+    get purpose() { return tr("cardio.zones.2.purpose"); },
+    get cues() { return tr("cardio.zones.2.cues").split("|"); },
     color: "rgb(var(--z2))",
   },
   {
     z: 3,
-    name: "Tempo",
+    get name() { return tr("cardio.zones.3.name"); },
     pct: [0.7, 0.8],
     rpe: "5–6",
-    talk: "Short sentences",
-    purpose: "Comfortably hard. Improves aerobic power and race-pace economy.",
-    cues: ["Breathing deep and rhythmic", "Short sentences only", "Comfortably hard"],
+    get talk() { return tr("cardio.zones.3.talk"); },
+    get purpose() { return tr("cardio.zones.3.purpose"); },
+    get cues() { return tr("cardio.zones.3.cues").split("|"); },
     color: "rgb(var(--z3))",
   },
   {
     z: 4,
-    name: "Threshold",
+    get name() { return tr("cardio.zones.4.name"); },
     pct: [0.8, 0.9],
     rpe: "7–8",
-    talk: "A few words at a time",
-    purpose: "Raises lactate threshold, so you can hold faster paces for longer. Efforts of 5–20 min.",
-    cues: ["Breathing hard", "A few words at a time", "Hard but controlled"],
+    get talk() { return tr("cardio.zones.4.talk"); },
+    get purpose() { return tr("cardio.zones.4.purpose"); },
+    get cues() { return tr("cardio.zones.4.cues").split("|"); },
     color: "rgb(var(--z4))",
   },
   {
     z: 5,
-    name: "VO₂ max",
+    get name() { return tr("cardio.zones.5.name"); },
     pct: [0.9, 1.0],
     rpe: "9–10",
-    talk: "Can't talk",
-    purpose: "Maximal aerobic capacity, the strongest single predictor of fitness. Intervals of 30 s–5 min.",
-    cues: ["Breathing as hard as you can", "Speaking is not possible", "Sustainable for only a few minutes"],
+    get talk() { return tr("cardio.zones.5.talk"); },
+    get purpose() { return tr("cardio.zones.5.purpose"); },
+    get cues() { return tr("cardio.zones.5.cues").split("|"); },
     color: "rgb(var(--z5))",
   },
 ];
@@ -111,6 +112,8 @@ export function zoneRange(zone: Zone, hrMax: number, restingHr?: number): [numbe
 // ── Structured sessions ─────────────────────────────────────
 
 export interface Phase {
+  /** Stable id of the block type (warmup, interval…); `label` is its translated name. */
+  key: string;
   label: string;
   zone: ZoneIndex;
   seconds: number;
@@ -132,6 +135,15 @@ export interface CardioSession {
 
 const min = (m: number) => Math.round(m * 60);
 
+type PhaseKey = "warmup" | "steady" | "cooldown" | "interval" | "recovery" | "threshold" | "easy" | "tempo" | "sprint" | "recover" | "hard" | "rest";
+const ph = (key: PhaseKey, zone: ZoneIndex, seconds: number, allOut?: Phase["allOut"]): Phase => ({
+  key,
+  label: tr(`cardio.phase.${key}`),
+  zone,
+  seconds,
+  ...(allOut ? { allOut } : {}),
+});
+
 function repeat(times: number, work: Phase, rest: Phase): Phase[] {
   const out: Phase[] = [];
   for (let i = 0; i < times; i++) {
@@ -144,92 +156,92 @@ function repeat(times: number, work: Phase, rest: Phase): Phase[] {
 export const CARDIO_SESSIONS: CardioSession[] = [
   {
     id: "zone2",
-    name: "Zone 2 base",
-    tag: "Aerobic base",
-    summary: "Long, steady and conversational. The foundation of every endurance plan.",
-    how: "Keep heart rate in Zone 2 for the whole main block. If you can't speak in full sentences, slow down.",
+    get name() { return tr("cardio.sessionList.zone2.name"); },
+    get tag() { return tr("cardio.sessionList.zone2.tag"); },
+    get summary() { return tr("cardio.sessionList.zone2.summary"); },
+    get how() { return tr("cardio.sessionList.zone2.how"); },
     adjustable: { options: [20, 30, 45, 60, 90], default: 45 },
     build: (m = 45) => [
-      { label: "Warm-up", zone: 1, seconds: min(5) },
-      { label: "Steady", zone: 2, seconds: min(Math.max(10, m - 10)) },
-      { label: "Cool-down", zone: 1, seconds: min(5) },
+      ph("warmup", 1, min(5)),
+      ph("steady", 2, min(Math.max(10, m - 10))),
+      ph("cooldown", 1, min(5)),
     ],
   },
   {
     id: "norwegian-4x4",
-    name: "Norwegian 4×4",
-    tag: "VO₂ max",
-    summary: "4 × 4 min at 90–95 % HRmax with 3 min easy between. Well-studied for raising VO₂ max.",
-    how: "Build into each 4-minute interval; heart rate should reach 90–95 % of max by the final 2 minutes. Recover actively at about 70 %.",
+    get name() { return tr("cardio.sessionList.norwegian-4x4.name"); },
+    get tag() { return tr("cardio.sessionList.norwegian-4x4.tag"); },
+    get summary() { return tr("cardio.sessionList.norwegian-4x4.summary"); },
+    get how() { return tr("cardio.sessionList.norwegian-4x4.how"); },
     source: "Helgerud et al., 2007",
     build: () => [
-      { label: "Warm-up", zone: 2, seconds: min(10) },
-      ...repeat(4, { label: "Interval", zone: 5, seconds: min(4) }, { label: "Active recovery", zone: 2, seconds: min(3) }),
-      { label: "Cool-down", zone: 1, seconds: min(5) },
+      ph("warmup", 2, min(10)),
+      ...repeat(4, ph("interval", 5, min(4)), ph("recovery", 2, min(3))),
+      ph("cooldown", 1, min(5)),
     ],
   },
   {
     id: "threshold",
-    name: "Threshold 3×10",
-    tag: "Lactate threshold",
-    summary: "Three 10-minute blocks just under your threshold. Hard but controlled.",
-    how: "Hold Zone 4 evenly. The last block should feel as hard as the first one felt fresh.",
+    get name() { return tr("cardio.sessionList.threshold.name"); },
+    get tag() { return tr("cardio.sessionList.threshold.tag"); },
+    get summary() { return tr("cardio.sessionList.threshold.summary"); },
+    get how() { return tr("cardio.sessionList.threshold.how"); },
     build: () => [
-      { label: "Warm-up", zone: 2, seconds: min(10) },
-      ...repeat(3, { label: "Threshold", zone: 4, seconds: min(10) }, { label: "Easy", zone: 1, seconds: min(2) }),
-      { label: "Cool-down", zone: 1, seconds: min(8) },
+      ph("warmup", 2, min(10)),
+      ...repeat(3, ph("threshold", 4, min(10)), ph("easy", 1, min(2))),
+      ph("cooldown", 1, min(8)),
     ],
   },
   {
     id: "tempo",
-    name: "Tempo 20",
-    tag: "Aerobic power",
-    summary: "20 minutes comfortably hard, between easy and threshold.",
-    how: "Settle into Zone 3. You should be able to speak in short phrases only.",
+    get name() { return tr("cardio.sessionList.tempo.name"); },
+    get tag() { return tr("cardio.sessionList.tempo.tag"); },
+    get summary() { return tr("cardio.sessionList.tempo.summary"); },
+    get how() { return tr("cardio.sessionList.tempo.how"); },
     build: () => [
-      { label: "Warm-up", zone: 2, seconds: min(10) },
-      { label: "Tempo", zone: 3, seconds: min(20) },
-      { label: "Cool-down", zone: 1, seconds: min(10) },
+      ph("warmup", 2, min(10)),
+      ph("tempo", 3, min(20)),
+      ph("cooldown", 1, min(10)),
     ],
   },
   {
     id: "sprint",
-    name: "Sprint intervals",
-    tag: "Anaerobic",
-    summary: "4–6 all-out 30-second sprints with 4 minutes easy recovery. Very hard, very short.",
-    how: "Each sprint is a true all-out effort. Heart rate lags behind, so go by effort, not the zone. Bike or rower recommended.",
+    get name() { return tr("cardio.sessionList.sprint.name"); },
+    get tag() { return tr("cardio.sessionList.sprint.tag"); },
+    get summary() { return tr("cardio.sessionList.sprint.summary"); },
+    get how() { return tr("cardio.sessionList.sprint.how"); },
     source: "Burgomaster et al., 2005",
     build: () => [
-      { label: "Warm-up", zone: 2, seconds: min(8) },
-      ...repeat(4, { label: "Sprint", zone: 5, seconds: 30, allOut: "sprint" }, { label: "Recover", zone: 1, seconds: min(4) }),
-      { label: "Cool-down", zone: 1, seconds: min(5) },
+      ph("warmup", 2, min(8)),
+      ...repeat(4, ph("sprint", 5, 30, "sprint"), ph("recover", 1, min(4))),
+      ph("cooldown", 1, min(5)),
     ],
   },
   {
     id: "20-10",
-    name: "20 / 10 intervals",
-    tag: "High intensity",
-    summary: "8 rounds of 20 s hard and 10 s rest. Four brutal minutes after a proper warm-up.",
-    how: "The original protocol was at 170 % of VO₂ max on a bike, which is beyond a sprint. Most people use it as 8 hard efforts; go by effort.",
+    get name() { return tr("cardio.sessionList.20-10.name"); },
+    get tag() { return tr("cardio.sessionList.20-10.tag"); },
+    get summary() { return tr("cardio.sessionList.20-10.summary"); },
+    get how() { return tr("cardio.sessionList.20-10.how"); },
     source: "Tabata et al., 1996",
     build: () => [
-      { label: "Warm-up", zone: 2, seconds: min(10) },
-      ...repeat(8, { label: "Hard", zone: 5, seconds: 20, allOut: "supramax" }, { label: "Rest", zone: 1, seconds: 10 }),
-      { label: "Cool-down", zone: 1, seconds: min(5) },
+      ph("warmup", 2, min(10)),
+      ...repeat(8, ph("hard", 5, 20, "supramax"), ph("rest", 1, 10)),
+      ph("cooldown", 1, min(5)),
     ],
   },
   {
     id: "recovery",
-    name: "Recovery flush",
-    tag: "Recovery",
-    summary: "Easy movement to promote blood flow the day after hard training.",
-    how: "Stay in Zone 1. It should feel almost too easy.",
+    get name() { return tr("cardio.sessionList.recovery.name"); },
+    get tag() { return tr("cardio.sessionList.recovery.tag"); },
+    get summary() { return tr("cardio.sessionList.recovery.summary"); },
+    get how() { return tr("cardio.sessionList.recovery.how"); },
     adjustable: { options: [15, 20, 30], default: 20 },
-    build: (m = 20) => [{ label: "Easy", zone: 1, seconds: min(m) }],
+    build: (m = 20) => [ph("easy", 1, min(m))],
   },
 ];
 
-export const MODALITIES = ["Run", "Bike", "Row", "Incline walk", "Elliptical", "Swim", "Jump rope", "Stairs"] as const;
+export const MODALITIES = ["run", "bike", "row", "walk", "elliptical", "swim", "rope", "stairs"] as const;
 
 export function totalSeconds(phases: Phase[]): number {
   return phases.reduce((s, p) => s + p.seconds, 0);
@@ -254,6 +266,7 @@ export function moderateEquivalent(zoneMins: number[]): number {
 export const WHO_TARGET = { min: 150, max: 300 };
 
 export interface Block {
+  key: string;
   label: string;
   zone: ZoneIndex;
   seconds: number;
@@ -269,12 +282,12 @@ export function groupPhases(phases: Phase[]): Block[] {
   let t = 0;
   for (const p of phases) {
     const base = p.label.replace(/\s+\d+\/\d+$/, "");
-    const hit = out.find((b) => b.label === base && b.zone === p.zone && b.seconds === p.seconds && b.allOut === p.allOut);
+    const hit = out.find((b) => b.key === p.key && b.zone === p.zone && b.seconds === p.seconds && b.allOut === p.allOut);
     if (hit) {
       hit.count++;
       hit.end = t + p.seconds;
     } else {
-      out.push({ label: base, zone: p.zone, seconds: p.seconds, count: 1, start: t, end: t + p.seconds, allOut: p.allOut });
+      out.push({ key: p.key, label: base, zone: p.zone, seconds: p.seconds, count: 1, start: t, end: t + p.seconds, allOut: p.allOut });
     }
     t += p.seconds;
   }

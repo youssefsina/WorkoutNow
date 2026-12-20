@@ -1,11 +1,12 @@
 "use client";
 
 import { Check, Dumbbell, ListChecks, PersonStanding } from "lucide-react";
+import { useI18n } from "@/i18n/I18nProvider";
 
 const STEPS = [
-  { label: "Equipment", icon: Dumbbell },
-  { label: "Muscles", icon: PersonStanding },
-  { label: "Workout", icon: ListChecks },
+  { label: "equipment", icon: Dumbbell },
+  { label: "muscles", icon: PersonStanding },
+  { label: "workout", icon: ListChecks },
 ];
 
 export default function StepHeader({
@@ -19,6 +20,7 @@ export default function StepHeader({
   canReach: (i: number) => boolean;
   onStep: (i: 0 | 1 | 2) => void;
 }) {
+  const { t, num } = useI18n();
   return (
     <ol className="relative grid grid-cols-3">
       {/* Track */}
@@ -54,8 +56,8 @@ export default function StepHeader({
                 {state === "done" ? <Check size={18} strokeWidth={2.6} className="relative" /> : <Icon size={19} className="relative" />}
               </span>
               <span className={`mt-2.5 text-[13px] font-semibold sm:text-sm ${state === "todo" ? "text-faint" : "text-fg"}`}>
-                <span className="num mr-1 text-faint">0{i + 1}</span>
-                {label}
+                <span className="num me-1 text-faint">0{i + 1}</span>
+                {t(`train.steps.${label}`)}
               </span>
               <span className="mt-0.5 block w-full truncate px-2 text-[11px] text-muted sm:text-xs">{summaries[i] || "\u00a0"}</span>
             </button>
